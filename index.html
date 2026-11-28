@@ -66,6 +66,10 @@
   .jc-prog{width:60%;max-width:360px;height:5px;background:var(--soft2);border-radius:3px;overflow:hidden}
   .jc-prog>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
   .jc-foot{margin-top:8px;font-size:11px;color:var(--muted);text-align:right}
+  .jc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .jc-jt b{font-size:17px;color:var(--head);margin-right:8px}
+  .jc-jt span{font-size:13px;color:var(--muted)}
+  #jc-jsel{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:5px 8px;background:#fff;color:var(--ink)}
   .jc-hidden{display:none!important}
   @media (max-width:820px){
     .jc-top{flex-wrap:wrap}.jc-stat{flex:1 1 40%}.jc-tools{flex:1 1 100%;flex-direction:row;justify-content:space-between;align-items:center}
@@ -75,6 +79,10 @@
 </head>
 <body>
 <div class="jc" id="jc">
+  <div class="jc-head">
+    <div class="jc-jt"><b id="jc-jname">Author Contributions</b><span id="jc-jfull"></span></div>
+    <select id="jc-jsel" class="jc-hidden" aria-label="Choose journal"></select>
+  </div>
   <div class="jc-top">
     <div class="jc-stat"><b id="jc-s-art">–</b><span>Articles</span></div>
     <div class="jc-stat"><b id="jc-s-aut">–</b><span>Author contributions</span></div>
@@ -198,7 +206,9 @@
   }
 
   function render(d){
+    ISO = {}; if (STATE.layer) { STATE.layer.remove(); STATE.layer = null; }
     d.countries.forEach(function(c){ if (c.iso) { ISO[c.name] = c.iso; c.m = c.lat!=null ? {iso:c.iso, lat:c.lat, lng:c.lng} : null; } c.instCount = c.institutions; });
+    d.institutions.forEach(function(i){ if (i.iso) ISO[i.country] = i.iso; });
     d.institutions.forEach(function(i){ i.variants = (i.variants||[]).reduce(function(o,v){o[v]=1;return o;},{}); });
     // keep "Not specified" at the end
     d.countries.sort(function(a,b){return (a.name===UNKNOWN)-(b.name===UNKNOWN);});
@@ -213,23 +223,41 @@
     renderCountries(); renderInstitutions(); renderMap();
   }
 
-  function load(){
-    fetch('data.json?v=' + Math.floor(Date.now()/600000), {cache:'no-cache'})
+  // Which journal? ?j=<id>  (e.g. index.html?j=ijaga). Without ?j a journal selector is shown.
+  var PARAM = (location.search.match(/[?&]j=([\w-]+)/) || [])[1] || '';
+  var JOURNALS = [];
+
+  function load(id){
+    STATE.filter = ''; STATE.q = ''; $('jc-search').value = '';
+    var url = id ? 'output/' + id + '.json' : 'data.json';
+    fetch(url + '?v=' + Math.floor(Date.now()/600000), {cache:'no-cache'})
       .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-      .then(render)
+      .then(function(d){
+        $('jc-jname').textContent = 'Author Contributions · ' + (d.journal || '');
+        $('jc-jfull').textContent = d.fullName || '';
+        document.title = (d.journal ? d.journal + ' · ' : '') + 'Author Contributions by Country & Institution';
+        render(d);
+      })
       .catch(function(e){
+        $('jc-body').classList.add('jc-hidden');
         var st = $('jc-status'); st.classList.remove('jc-hidden'); st.classList.add('err');
         st.innerHTML = '<b>Author data is not available yet.</b><span>The daily update may not have run yet ('+esc(e.message)+').</span>';
       });
   }
 
-  $('jc-search').addEventListener('input', function(e){ STATE.q = e.target.value; renderInstitutions(); });
-  $('jc-chip').addEventListener('click', function(){ setFilter(''); });
-  $('jc-countries').addEventListener('click', function(e){
-    var li = e.target.closest('.jc-crow'); if (!li) return;
-    var c = li.getAttribute('data-c'); setFilter(STATE.filter===c ? '' : c);
-  });
-  load();
+  fetch('output/journals.json?v=' + Math.floor(Date.now()/600000), {cache:'no-cache'})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(list){ JOURNALS = list || []; }, function(){ JOURNALS = []; })
+    .then(function(){
+      var id = PARAM || (JOURNALS[0] && JOURNALS[0].id) || '';
+      if (!PARAM && JOURNALS.length > 1) {
+        var sel = $('jc-jsel');
+        sel.innerHTML = JOURNALS.map(function(j){ return '<option value="'+esc(j.id)+'" title="'+esc(j.fullName||'')+'">'+esc(j.name)+'</option>'; }).join('');
+        sel.value = id; sel.classList.remove('jc-hidden');
+        sel.addEventListener('change', function(){ load(sel.value); });
+      }
+      load(id);
+    });
 })();
 </script>
 </body>

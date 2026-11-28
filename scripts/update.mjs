@@ -1,4 +1,5 @@
-// Harvests author affiliations from the OJS journal and writes data.json + contributions.svg
+// Harvests author affiliations from one or more OJS journals.
+// For every journal in config.json "journals" it writes output/<id>.json and output/<id>.svg
 // Runs in GitHub Actions (Node 20+, no dependencies).
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -6,16 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cfgFile = JSON.parse(await fs.readFile(path.join(ROOT, 'config.json'), 'utf8'));
-const CONFIG = {
-  journalUrl: (process.env.JOURNAL_URL || cfgFile.journalUrl).replace(/\/+$/, ''),
-  journalName: cfgFile.journalName || 'Journal',
-  pageUrl: cfgFile.pageUrl || '',
-  unknownLabel: 'Not specified',
-  countryOverrides: cfgFile.countryOverrides || {},
-  institutionAliases: cfgFile.institutionAliases || {},
-  authorAffiliations: cfgFile.authorAffiliations || {},
-  concurrency: 4
-};
+const JOURNALS = (cfgFile.journals || [{ id: 'journal', name: cfgFile.journalName, url: cfgFile.journalUrl }]).filter(j => j && j.id && j.url);
+// CONFIG is filled per journal in main(); shared corrections + per-journal corrections are merged
+const CONFIG = { journalUrl: '', journalName: '', unknownLabel: 'Not specified', countryOverrides: {}, institutionAliases: {}, authorAffiliations: {}, concurrency: 4 };
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';
 
 /* ---------------- country detection & institution names (shared logic) ---------------- */
@@ -455,7 +449,12 @@ const GEO_NAME = {
   'Bosnia and Herzegovina': 'Bosnia and Herz.', 'Dominican Republic': 'Dominican Rep.', 'Ivory Coast': "Côte d'Ivoire",
   'South Sudan': 'S. Sudan', 'Solomon Islands': 'Solomon Is.', 'Eswatini': 'eSwatini', 'North Macedonia': 'Macedonia'
 };
+let WORLD;
 async function loadWorld() {
+  if (WORLD !== undefined) return WORLD;
+  return (WORLD = await loadWorldOnce());
+}
+async function loadWorldOnce() {
   try {
     const r = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json', { headers: { 'User-Agent': UA } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -552,22 +551,49 @@ async function buildSvg(d) {
 }
 
 /* ------------------------------------- main ------------------------------------- */
-const { source, articles } = await harvest();
-// fill in missing affiliations from config.json "authorAffiliations" ("Author name": "Institution, Country")
-const AFF = {}; for (const [k, v] of Object.entries(CONFIG.authorAffiliations)) AFF[keyOf(k)] = v;
-for (const art of articles) for (const au of art.authors) if (!clean(au.aff) && AFF[keyOf(au.name)]) au.aff = AFF[keyOf(au.name)];
-if (!articles.length) { console.error('No articles with authors found — keeping previous data.'); process.exit(1); }
-const a = analyse(articles);
-const generated = new Date().toISOString();
-const out = {
-  journal: CONFIG.journalName, journalUrl: CONFIG.journalUrl, generated, source,
-  articles: a.articles, total: a.total, countryCount: a.countryCount, instCount: a.instCount,
-  countries: a.countries.map(c => ({ name: c.name, iso: c.m ? c.m.iso : '', lat: c.m ? c.m.lat : null, lng: c.m ? c.m.lng : null, count: c.count, articles: c.articles, institutions: c.instCount })),
-  institutions: a.institutions.map(i => ({ name: i.name, country: i.country, iso: BY_NAME[i.country] ? BY_NAME[i.country].iso : '', count: i.count, articles: i.articles, variants: Object.keys(i.variants) })),
-  // affiliations whose country could not be detected — add them to config.json "countryOverrides"
-  unresolved: a.unresolved
-};
-await fs.writeFile(path.join(ROOT, 'data.json'), JSON.stringify(out, null, 1));
-await fs.writeFile(path.join(ROOT, 'contributions.svg'), await buildSvg(out));
-console.log(`Done: ${out.articles} articles, ${out.total} contributions, ${out.countryCount} countries, ${out.instCount} institutions (${source}).`);
-if (out.unresolved.length) console.log('Unresolved affiliations:\n  ' + out.unresolved.join('\n  '));
+async function runJournal(j) {
+  const merge = k => Object.assign({}, cfgFile[k] || {}, j[k] || {});
+  CONFIG.journalUrl = (process.env.JOURNAL_URL || j.url).replace(/\/+$/, '').replace(/\/index$/, '');
+  CONFIG.journalName = j.name || j.id.toUpperCase();
+  CONFIG.countryOverrides = merge('countryOverrides');
+  CONFIG.institutionAliases = merge('institutionAliases');
+  CONFIG.authorAffiliations = merge('authorAffiliations');
+  ALIAS = null;                                   // rebuild alias table for this journal
+  COL.accent = j.accent || cfgFile.accent || '#006798';
+
+  const { source, articles } = await harvest();
+  // fill in missing affiliations ("Author name": "Institution, Country")
+  const AFF = {}; for (const [k, v] of Object.entries(CONFIG.authorAffiliations)) AFF[keyOf(k)] = v;
+  for (const art of articles) for (const au of art.authors) if (!clean(au.aff) && AFF[keyOf(au.name)]) au.aff = AFF[keyOf(au.name)];
+  if (!articles.length) throw new Error('No articles with authors found');
+  const a = analyse(articles);
+  const out = {
+    id: j.id, journal: CONFIG.journalName, fullName: j.fullName || '', journalUrl: CONFIG.journalUrl, generated: new Date().toISOString(), source,
+    articles: a.articles, total: a.total, countryCount: a.countryCount, instCount: a.instCount,
+    countries: a.countries.map(c => ({ name: c.name, iso: c.m ? c.m.iso : '', lat: c.m ? c.m.lat : null, lng: c.m ? c.m.lng : null, count: c.count, articles: c.articles, institutions: c.instCount })),
+    institutions: a.institutions.map(i => ({ name: i.name, country: i.country, iso: BY_NAME[i.country] ? BY_NAME[i.country].iso : '', count: i.count, articles: i.articles, variants: Object.keys(i.variants) })),
+    // affiliations whose country could not be detected; fix them in config.json
+    unresolved: a.unresolved
+  };
+  const svg = await buildSvg(out);
+  await fs.writeFile(path.join(ROOT, 'output', j.id + '.json'), JSON.stringify(out, null, 1));
+  await fs.writeFile(path.join(ROOT, 'output', j.id + '.svg'), svg);
+  if (j === JOURNALS[0]) {                        // keep the original file names working for the first journal
+    await fs.writeFile(path.join(ROOT, 'data.json'), JSON.stringify(out, null, 1));
+    await fs.writeFile(path.join(ROOT, 'contributions.svg'), svg);
+  }
+  console.log(`  ${out.articles} articles, ${out.total} contributions, ${out.countryCount} countries, ${out.instCount} institutions (${source})`);
+  if (out.unresolved.length) console.log('  Unresolved affiliations:\n    ' + out.unresolved.join('\n    '));
+}
+
+await fs.mkdir(path.join(ROOT, 'output'), { recursive: true });
+const only = process.env.JOURNAL_ID;              // optional: update just one journal
+let ok = 0;
+for (const j of JOURNALS) {
+  if (only && j.id !== only) continue;
+  console.log(`\n=== ${j.name || j.id} (${j.url}) ===`);
+  try { await runJournal(j); ok++; } catch (e) { console.error(`  FAILED: ${e.message} (previous data kept)`); }
+}
+await fs.writeFile(path.join(ROOT, 'output', 'journals.json'),
+  JSON.stringify(JOURNALS.map(j => ({ id: j.id, name: j.name || j.id.toUpperCase(), fullName: j.fullName || '', url: j.url })), null, 1));
+if (!ok) process.exit(1);

@@ -1,8 +1,30 @@
 {
-  "journalName": "JEPSI",
-  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
+  "journals": [
+    {
+      "id": "jepsi",
+      "name": "JEPSI",
+      "fullName": "Journal of Education Psychology and Social Development",
+      "url": "https://journal.globresco.com/index.php/JEPSI"
+    },
+    {
+      "id": "ijaga",
+      "name": "IJAGA",
+      "fullName": "Indonesian Journal of Accounting, Governance, and Auditing",
+      "url": "https://journal.globresco.com/index.php/IJAGA"
+    },
+    {
+      "id": "stds",
+      "name": "STDS",
+      "fullName": "Social Transformation, Data & Society",
+      "url": "https://journal.abcollab.id/index.php/STDS"
+    }
+  ],
+
+  "accent": "#006798",
+
   "countryOverrides": {
-    "Global Research Collaboration": "Indonesia"
+    "Global Research Collaboration": "Indonesia",
+    "Academic Bright Collaboration": "Indonesia"
   },
   "institutionAliases": {
     "UNM": "Universitas Negeri Makassar",
