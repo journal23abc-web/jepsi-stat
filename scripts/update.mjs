@@ -430,8 +430,63 @@ async function harvest() {
 
 /* ------------------------------------- SVG ------------------------------------- */
 // Same font stack and colours as the journal's OJS theme
-const FONT = `'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif`;
-const COL = { ink: '#222222', muted: '#757575', faint: '#9e9e9e', line: '#e3e3e3', soft: '#f5f5f5', accent: '#006798', land: '#e2e6ea', ocean: '#f3f7fa' };
+const DEFAULT_FONT = `"Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif`;
+let FONT = DEFAULT_FONT, HFONT = DEFAULT_FONT, WF = 0.56, FONT_CSS = '';
+const COL = { ink: '#212121', muted: '#757575', faint: '#9e9e9e', line: '#e3e3e3', soft: '#f5f5f5', accent: '#1e6292', heading: '#16496d', tint: '#eef3f8',
+  barFill: '#1e6292', mapFill: '#1e6292', land: '#e2e5e9', ocean: '#f5f8fb', barBg: '#ececec' };
+function mixHex(a, b, t) {
+  const h = c => { c = String(c).replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); };
+  const x = h(a), y = h(b); if (x.some(isNaN) || y.some(isNaN)) return a;
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+// journal look: theme.primary = OJS header colour, theme.font = OJS font stack
+// theme roles (config.json "theme"):
+//   primary  = main brand colour (lines, borders, stat markers)   heading = titles & big numbers
+//   bar      = bars and map bubbles                                map     = shading of contributing countries
+//   tint     = light background of stat boxes (optional)
+//   text     = body text colour   font / headingFont = font names   googleFonts = Google Fonts to embed
+async function setTheme(t = {}) {
+  const p = t.primary || '#1e6292';
+  const solid = c => /^#[0-9a-f]{3,6}$/i.test(c || '') ? c : null;
+  Object.assign(COL, {
+    accent: p, heading: t.heading || mixHex(p, '#000000', 0.28), tint: t.tint || mixHex(p, '#ffffff', 0.91),
+    barFill: t.bar || p, mapFill: t.map || p, ocean: mixHex(t.map || p, '#ffffff', 0.955),
+    ink: solid(t.text) || '#212121', barBg: mixHex(t.bar || p, '#ffffff', 0.88)
+  });
+  const stack = f => f ? (/[,]/.test(f) ? f : `'${f}', ${DEFAULT_FONT}`) : DEFAULT_FONT;
+  FONT = stack(t.font).replace(/"/g, "'");
+  HFONT = stack(t.headingFont || t.font).replace(/"/g, "'");
+  WF = /montserrat|poppins/i.test(t.font || '') ? 0.63 : 0.56;
+  FONT_CSS = await embedFonts(t.googleFonts || []);
+}
+// Download Google Fonts (latin subset) and embed them in the SVG, because an SVG shown with <img> cannot load web fonts
+const fontCache = {};
+async function embedFonts(families) {
+  if (!families.length) return '';
+  const key = families.join('|'); if (key in fontCache) return fontCache[key];
+  let css = '';
+  try {
+    const url = 'https://fonts.googleapis.com/css2?' + families.map(f => 'family=' + encodeURIComponent(f).replace(/%3A/g, ':').replace(/%40/g, '@').replace(/%3B/g, ';')).join('&') + '&display=swap';
+    const r = await fetch(url, { headers: { 'User-Agent': UA } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const txt = await r.text();
+    const groups = {};
+    for (const m of txt.matchAll(/\/\*\s*latin\s*\*\/\s*@font-face\s*\{([^}]*)\}/g)) {
+      const b = m[1];
+      const fam = (b.match(/font-family:\s*'([^']+)'/) || [])[1], w = +(b.match(/font-weight:\s*(\d+)/) || [])[1], src = (b.match(/url\(([^)]+\.woff2)\)/) || [])[1];
+      if (!fam || !src) continue;
+      const g = groups[fam + '|' + src] || (groups[fam + '|' + src] = { fam, src, w: [] }); g.w.push(w || 400);
+    }
+    for (const g of Object.values(groups)) {
+      const fr = await fetch(g.src, { headers: { 'User-Agent': UA } }); if (!fr.ok) continue;
+      const b64 = Buffer.from(await fr.arrayBuffer()).toString('base64');
+      const lo = Math.min(...g.w), hi = Math.max(...g.w);
+      css += `@font-face{font-family:'${g.fam}';font-style:normal;font-weight:${lo === hi ? lo : lo + ' ' + hi};src:url(data:font/woff2;base64,${b64}) format('woff2')}`;
+    }
+    console.log(`  fonts embedded: ${Object.values(groups).map(g => g.fam + ' ' + g.w.join('/')).join(', ') || 'none'}`);
+  } catch (e) { console.warn('  fonts not embedded:', e.message); }
+  return (fontCache[key] = css);
+}
 const xmlEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const flagCache = {};
 async function flagData(iso) {
@@ -443,7 +498,7 @@ async function flagData(iso) {
   } catch { flagCache[iso] = null; }
   return flagCache[iso];
 }
-function fit(s, px, size = 13.5) { const max = Math.floor(px / (size * 0.56)); return s.length > max ? s.slice(0, max - 1).trimEnd() + '…' : s; }
+function fit(s, px, size = 13.5) { const max = Math.floor(px / (size * WF)); return s.length > max ? s.slice(0, max - 1).trimEnd() + '…' : s; }
 async function flagSvg(iso, x, y, w, h) {
   const d = await flagData(iso);
   if (d) return `<image href="${d}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="none" stroke="#00000026"/>`;
@@ -488,14 +543,14 @@ function mapSvg(world, countries, x0, y0, W, H) {
     for (const f of world) {
       const d = f.polys.map(poly => poly.map(r => 'M' + r.map(([lo, la]) => P(lo, Math.max(LAT_S, la)).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join('')).join('');
       const c = byGeo[f.name];
-      s += c ? `<path d="${d}" fill="${COL.accent}" fill-opacity="${(0.22 + 0.5 * Math.sqrt(c.count / max)).toFixed(2)}"/>` : `<path d="${d}" fill="${COL.land}"/>`;
+      s += c ? `<path d="${d}" fill="${COL.mapFill}" fill-opacity="${(0.22 + 0.5 * Math.sqrt(c.count / max)).toFixed(2)}"/>` : `<path d="${d}" fill="${COL.land}"/>`;
     }
     s += `</g>`;
   }
   // bubbles, largest first so small ones stay visible on top
   for (const c of countries.filter(c => c.lat != null).sort((a, b) => b.count - a.count)) {
     const [cx, cy] = P(c.lng, c.lat), r = 4 + 15 * Math.sqrt(c.count / max);
-    s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${COL.accent}" fill-opacity="0.78" stroke="#fff" stroke-width="1.5"/>`;
+    s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${COL.barFill}" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"/>`;
     if (r >= 9) s += `<text x="${cx.toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-size="${r >= 14 ? 11.5 : 10}" font-weight="700" fill="#fff" text-anchor="middle">${c.count}</text>`;
   }
   return s;
@@ -506,7 +561,7 @@ async function buildSvg(d) {
   const C = d.countries.filter(c => c.name !== CONFIG.unknownLabel), I = d.institutions.filter(i => i.name !== CONFIG.unknownLabel);
   const world = await loadWorld();
   const date = new Date(d.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Makassar' });
-  const head = (x, y, w, t) => `<text x="${x}" y="${y}" font-size="11.5" font-weight="700" fill="${COL.ink}" letter-spacing="0.8">${t}</text><line x1="${x}" x2="${x + w}" y1="${y + 8}" y2="${y + 8}" stroke="${COL.ink}" stroke-width="1.2"/>`;
+  const head = (x, y, w, t) => `<text x="${x}" y="${y}" font-family="${HFONT}" font-size="11.5" font-weight="700" fill="${COL.heading}" letter-spacing="0.8">${t}</text><line x1="${x}" x2="${x + w}" y1="${y + 8}" y2="${y + 8}" stroke="${COL.accent}" stroke-width="2"/>`;
 
   // layout
   const yStats = 0, hStats = 62;
@@ -516,6 +571,7 @@ async function buildSvg(d) {
   const H = yRow3 + 18 + Math.max(1, perCol) * IRH + 34;
 
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${FONT}">`;
+  if (FONT_CSS) s += `<defs><style>${FONT_CSS}</style></defs>`;
   s += `<rect width="${W}" height="${H}" fill="#fff"/>`;
 
   // stats
@@ -523,8 +579,8 @@ async function buildSvg(d) {
   const sw = (W - 3 * 12) / 4;
   stats.forEach(([v, l], i) => {
     const x = i * (sw + 12);
-    s += `<rect x="${x}" y="${yStats}" width="${sw}" height="${hStats}" rx="6" fill="${COL.soft}"/>`;
-    s += `<text x="${x + 16}" y="${yStats + 39}" font-size="13" fill="${COL.muted}"><tspan font-size="26" font-weight="700" fill="${COL.ink}">${v}</tspan><tspan dx="8">${xmlEsc(l)}</tspan></text>`;
+    s += `<rect x="${x}" y="${yStats}" width="${sw}" height="${hStats}" rx="6" fill="${COL.tint}"/><rect x="${x}" y="${yStats}" width="4" height="${hStats}" fill="${COL.accent}"/>`;
+    s += `<text x="${x + 18}" y="${yStats + 39}" font-size="13" fill="${COL.muted}"><tspan font-family="${HFONT}" font-size="26" font-weight="700" fill="${COL.heading}">${v}</tspan><tspan dx="8">${xmlEsc(l)}</tspan></text>`;
   });
 
   // map + countries
@@ -537,7 +593,7 @@ async function buildSvg(d) {
     s += await flagSvg(c.iso, listX, y, 30, 21);
     s += `<text x="${listX + 42}" y="${y + 12}" font-size="13.5" font-weight="700" fill="${COL.ink}">${xmlEsc(fit(c.name, listW - 140))}</text>`;
     s += `<text x="${W}" y="${y + 12}" font-size="12" text-anchor="end" fill="${COL.muted}"><tspan font-weight="700" font-size="13.5" fill="${COL.ink}">${c.count}</tspan> · ${pct.toFixed(pct < 10 ? 1 : 0)}%</text>`;
-    s += `<rect x="${listX + 42}" y="${y + 19}" width="${listW - 42}" height="5" rx="2.5" fill="#eeeeee"/><rect x="${listX + 42}" y="${y + 19}" width="${Math.max(4, (listW - 42) * c.count / max).toFixed(1)}" height="5" rx="2.5" fill="${COL.accent}"/>`;
+    s += `<rect x="${listX + 42}" y="${y + 19}" width="${listW - 42}" height="5" rx="2.5" fill="${COL.barBg}"/><rect x="${listX + 42}" y="${y + 19}" width="${Math.max(4, (listW - 42) * c.count / max).toFixed(1)}" height="5" rx="2.5" fill="${COL.barFill}"/>`;
   }
   if (C.length > CROWS) s += `<text x="${listX}" y="${yRow2 + 26 + CROWS * CRH + 8}" font-size="12" fill="${COL.muted}">+ ${C.length - CROWS} more ${C.length - CROWS === 1 ? 'country' : 'countries'}</text>`;
 
@@ -638,7 +694,7 @@ async function runJournal(j, pre) {
   CONFIG.institutionAliases = merge('institutionAliases');
   CONFIG.authorAffiliations = merge('authorAffiliations');
   ALIAS = null;                                   // rebuild alias table for this journal
-  COL.accent = j.accent || cfgFile.accent || '#006798';
+  await setTheme(Object.assign({}, cfgFile.theme || {}, j.theme || {}));
 
   const { source, articles } = pre;
   // fill in missing affiliations ("Author name": "Institution, Country")
@@ -659,7 +715,7 @@ async function runJournal(j, pre) {
   }
   const filled = articles.flatMap(x => x.authors.filter(y => y.filled).map(y => `${y.name} -> ${y.aff} [${y.filled}]`));
   const out = {
-    id: j.id, journal: CONFIG.journalName, fullName: j.fullName || '', journalUrl: CONFIG.journalUrl, generated: new Date().toISOString(), source,
+    id: j.id, theme: Object.assign({}, cfgFile.theme || {}, j.theme || {}), journal: CONFIG.journalName, fullName: j.fullName || '', journalUrl: CONFIG.journalUrl, generated: new Date().toISOString(), source,
     articles: a.articles, total: a.total, countryCount: a.countryCount, instCount: a.instCount,
     countries: a.countries.map(c => ({ name: c.name, iso: c.m ? c.m.iso : '', lat: c.m ? c.m.lat : null, lng: c.m ? c.m.lng : null, count: c.count, articles: c.articles, institutions: c.instCount })),
     institutions: a.institutions.map(i => ({ name: i.name, country: i.country, iso: BY_NAME[i.country] ? BY_NAME[i.country].iso : '', count: i.count, articles: i.articles, variants: Object.keys(i.variants) })),

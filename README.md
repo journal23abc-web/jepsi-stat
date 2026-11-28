@@ -28,12 +28,27 @@ Ganti `ijaga` dengan id jurnalnya (`jepsi`, `ijaga`, `stds`):
 </div>
 ```
 
+## Warna & font per jurnal
+
+Diatur di `config.json` → `theme` tiap jurnal (diambil dari tampilan situs jurnal):
+
+| Jurnal | Warna | Font |
+|---|---|---|
+| JEPSI | ungu `#65669e`, peta lavender `#8c8cb8` | Montserrat |
+| IJAGA | oranye `#e68834`, peta toska `#68cccc` | Montserrat |
+| STDS | navy `#0f2d5c`, grafik emas `#b8944e` | Montserrat (judul Poppins) |
+
+Peran warna: `primary` (garis, bingkai), `heading` (judul & angka), `bar` (grafik & lingkaran peta),
+`map` (warna negara di peta), `tint` (latar kotak angka), `link`, `text`.
+`googleFonts` disematkan ke dalam gambar SVG agar font tampil di OJS.
+Kode siap tempel untuk OJS ada di folder `kode-ojs/`.
+
 ## Menambah jurnal
 
 Tambahkan satu blok di `config.json` → `journals`:
 
 ```json
-{ "id": "abc", "name": "ABC", "fullName": "Nama Lengkap Jurnal", "url": "https://domain/index.php/ABC" }
+{ "id": "abc", "name": "ABC", "fullName": "Nama Lengkap Jurnal", "url": "https://domain/index.php/ABC", "theme": { "primary": "#1e6292" } }
 ```
 
 `id` huruf kecil tanpa spasi. Setelah commit, data dibuat otomatis.

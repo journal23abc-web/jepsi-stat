@@ -1,25 +1,73 @@
 {
+  "theme": {
+    "primary": "#1e6292",
+    "link": "#006798",
+    "text": "#212121",
+    "font": "Noto Sans"
+  },
   "journals": [
     {
       "id": "jepsi",
       "name": "JEPSI",
       "fullName": "Journal of Education Psychology and Social Development",
-      "url": "https://journal.globresco.com/index.php/JEPSI"
+      "url": "https://journal.globresco.com/index.php/JEPSI",
+      "theme": {
+        "primary": "#65669e",
+        "heading": "#46477a",
+        "bar": "#65669e",
+        "map": "#8c8cb8",
+        "tint": "#efeff6",
+        "link": "#65669e",
+        "text": "#202020",
+        "font": "Montserrat",
+        "headingFont": "Montserrat",
+        "googleFonts": [
+          "Montserrat:wght@400;500;700"
+        ]
+      }
     },
     {
       "id": "ijaga",
       "name": "IJAGA",
       "fullName": "Indonesian Journal of Accounting, Governance, and Auditing",
-      "url": "https://journal.globresco.com/index.php/IJAGA"
+      "url": "https://journal.globresco.com/index.php/IJAGA",
+      "theme": {
+        "primary": "#e68834",
+        "heading": "#b45f17",
+        "bar": "#e68834",
+        "map": "#68cccc",
+        "link": "#e68834",
+        "text": "#202020",
+        "font": "Montserrat",
+        "headingFont": "Montserrat",
+        "googleFonts": [
+          "Montserrat:wght@400;500;700"
+        ],
+        "tint": "#fdf1e6"
+      }
     },
     {
       "id": "stds",
       "name": "STDS",
       "fullName": "Social Transformation, Data & Society",
-      "url": "https://journal.abcollab.id/index.php/STDS"
+      "url": "https://journal.abcollab.id/index.php/STDS",
+      "theme": {
+        "primary": "#0f2d5c",
+        "heading": "#0f2d5c",
+        "bar": "#b8944e",
+        "map": "#0f2d5c",
+        "link": "#b8944e",
+        "text": "#384458",
+        "font": "Montserrat",
+        "headingFont": "Poppins",
+        "googleFonts": [
+          "Montserrat:wght@400;500;700",
+          "Poppins:wght@600;700"
+        ],
+        "tint": "#f6f1e8"
+      }
     }
   ],
-  "accent": "#006798",
   "countryOverrides": {
     "Global Research Collaboration": "Indonesia",
     "Academic Bright Collaboration": "Indonesia",
