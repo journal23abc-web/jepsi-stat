@@ -17,10 +17,10 @@
  "journal": "IJAGA",
  "fullName": "Indonesian Journal of Accounting, Governance, and Auditing",
  "journalUrl": "https://journal.globresco.com/index.php/IJAGA",
- "generated": "2026-11-28T05:06:22.000Z",
+ "generated": "2026-11-28T17:40:08.908Z",
  "source": "oai",
- "articles": 16,
- "total": 53,
+ "articles": 18,
+ "total": 62,
  "countryCount": 3,
  "instCount": 3,
  "countries": [
@@ -29,8 +29,8 @@
    "iso": "id",
    "lat": -2.5,
    "lng": 118,
-   "count": 50,
-   "articles": 13,
+   "count": 59,
+   "articles": 15,
    "institutions": 1
   },
   {
@@ -57,8 +57,8 @@
    "name": "Universitas Negeri Makassar",
    "country": "Indonesia",
    "iso": "id",
-   "count": 50,
-   "articles": 13,
+   "count": 59,
+   "articles": 15,
    "variants": [
     "Universitas Negeri Makassar",
     "Universitas Negeri Makassar, Indonesia",
