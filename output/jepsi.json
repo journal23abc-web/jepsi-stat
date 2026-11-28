@@ -1,9 +1,23 @@
 {
  "id": "jepsi",
+ "theme": {
+  "primary": "#65669e",
+  "link": "#65669e",
+  "text": "#202020",
+  "font": "Montserrat",
+  "heading": "#46477a",
+  "bar": "#65669e",
+  "map": "#8c8cb8",
+  "tint": "#efeff6",
+  "headingFont": "Montserrat",
+  "googleFonts": [
+   "Montserrat:wght@400;500;700"
+  ]
+ },
  "journal": "JEPSI",
  "fullName": "Journal of Education Psychology and Social Development",
  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
- "generated": "2026-11-28T04:30:35.886Z",
+ "generated": "2026-11-28T05:06:21.818Z",
  "source": "oai",
  "articles": 30,
  "total": 90,

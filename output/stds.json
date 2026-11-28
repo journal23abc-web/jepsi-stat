@@ -1,9 +1,24 @@
 {
  "id": "stds",
+ "theme": {
+  "primary": "#0f2d5c",
+  "link": "#b8944e",
+  "text": "#384458",
+  "font": "Montserrat",
+  "heading": "#0f2d5c",
+  "bar": "#b8944e",
+  "map": "#0f2d5c",
+  "headingFont": "Poppins",
+  "googleFonts": [
+   "Montserrat:wght@400;500;700",
+   "Poppins:wght@600;700"
+  ],
+  "tint": "#f6f1e8"
+ },
  "journal": "STDS",
  "fullName": "Social Transformation, Data & Society",
  "journalUrl": "https://journal.abcollab.id/index.php/STDS",
- "generated": "2026-11-28T04:30:36.194Z",
+ "generated": "2026-11-28T05:06:22.087Z",
  "source": "oai",
  "articles": 8,
  "total": 18,

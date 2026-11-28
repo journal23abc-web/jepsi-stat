@@ -1,9 +1,23 @@
 {
  "id": "ijaga",
+ "theme": {
+  "primary": "#e68834",
+  "link": "#e68834",
+  "text": "#202020",
+  "font": "Montserrat",
+  "heading": "#b45f17",
+  "bar": "#e68834",
+  "map": "#68cccc",
+  "headingFont": "Montserrat",
+  "googleFonts": [
+   "Montserrat:wght@400;500;700"
+  ],
+  "tint": "#fdf1e6"
+ },
  "journal": "IJAGA",
  "fullName": "Indonesian Journal of Accounting, Governance, and Auditing",
  "journalUrl": "https://journal.globresco.com/index.php/IJAGA",
- "generated": "2026-11-28T04:30:36.164Z",
+ "generated": "2026-11-28T05:06:22.000Z",
  "source": "oai",
  "articles": 16,
  "total": 53,
