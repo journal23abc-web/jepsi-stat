@@ -24,6 +24,9 @@ Edit `config.json` langsung di GitHub (ikon pensil), lalu *Commit*. Data akan di
 - `institutionAliases`: menyatukan variasi nama institusi.
   Contoh: `"Makassar State University": "Universitas Negeri Makassar"`
 
+- `authorAffiliations`: mengisi afiliasi penulis yang kosong di OJS.
+  Contoh: `"Nama Penulis": "Universitas Negeri Makassar, Indonesia"`
+
 Daftar afiliasi yang negaranya belum terdeteksi ada di `data.json` bagian `"unresolved"`.
 
 ## Update manual

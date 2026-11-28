@@ -13,6 +13,7 @@ const CONFIG = {
   unknownLabel: 'Not specified',
   countryOverrides: cfgFile.countryOverrides || {},
   institutionAliases: cfgFile.institutionAliases || {},
+  authorAffiliations: cfgFile.authorAffiliations || {},
   concurrency: 4
 };
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';
@@ -102,7 +103,87 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
     ['Peru','pe',-9.2,-75],
     ['Australia','au',-25.3,133.8],
     ['New Zealand','nz',-40.9,174.9,'Selandia Baru'],
-    ['Papua New Guinea','pg',-6.3,143.9,'Papua Nugini','PNG']
+    ['Papua New Guinea','pg',-6.3,143.9,'Papua Nugini','PNG'],
+    ['Mongolia','mn',46.9,103.8],
+    ['Bhutan','bt',27.5,90.4],
+    ['Maldives','mv',3.2,73.2],
+    ['North Korea','kp',40.3,127.5,'DPRK'],
+    ['Macau','mo',22.2,113.5,'Macao'],
+    ['Kyrgyzstan','kg',41.2,74.8],
+    ['Tajikistan','tj',38.9,71.3],
+    ['Turkmenistan','tm',38.97,59.6],
+    ['Azerbaijan','az',40.1,47.6],
+    ['Armenia','am',40.1,45],
+    ['Israel','il',31,34.9],
+    ['Syria','sy',34.8,39,'Syrian Arab Republic','Suriah'],
+    ['Cyprus','cy',35.1,33.4],
+    ['Somalia','so',5.2,46.2],
+    ['Zimbabwe','zw',-19,29.2],
+    ['Zambia','zm',-13.1,27.8],
+    ['Malawi','mw',-13.3,34.3],
+    ['Mozambique','mz',-18.7,35.5],
+    ['Cameroon','cm',7.4,12.4,'Kamerun'],
+    ['Senegal','sn',14.5,-14.5],
+    ['Rwanda','rw',-1.9,29.9],
+    ['Botswana','bw',-22.3,24.7],
+    ['Namibia','na',-22.9,18.5],
+    ['Ivory Coast','ci',7.5,-5.5,"Côte d'Ivoire","Cote d'Ivoire"],
+    ['Benin','bj',9.3,2.3],
+    ['Togo','tg',8.6,0.8],
+    ['Mali','ml',17.6,-4],
+    ['Burkina Faso','bf',12.2,-1.6],
+    ['Sierra Leone','sl',8.5,-11.8],
+    ['Liberia','lr',6.4,-9.4],
+    ['Gambia','gm',13.4,-15.3,'The Gambia'],
+    ['Chad','td',15.5,18.7],
+    ['Madagascar','mg',-18.8,46.9],
+    ['Mauritius','mu',-20.3,57.6],
+    ['Eritrea','er',15.2,39.8],
+    ['Djibouti','dj',11.8,42.6],
+    ['South Sudan','ss',6.9,31.3],
+    ['DR Congo','cd',-4,21.8,'Democratic Republic of the Congo','Democratic Republic of Congo','DRC'],
+    ['Congo','cg',-0.2,15.8,'Republic of the Congo'],
+    ['Angola','ao',-11.2,17.9],
+    ['Lesotho','ls',-29.6,28.2],
+    ['Eswatini','sz',-26.5,31.5,'Swaziland'],
+    ['Ecuador','ec',-1.8,-78.2,'Ekuador'],
+    ['Venezuela','ve',6.4,-66.6],
+    ['Bolivia','bo',-16.3,-63.6],
+    ['Uruguay','uy',-32.5,-55.8],
+    ['Paraguay','py',-23.4,-58.4],
+    ['Cuba','cu',21.5,-77.8,'Kuba'],
+    ['Jamaica','jm',18.1,-77.3],
+    ['Trinidad and Tobago','tt',10.7,-61.2,'Trinidad'],
+    ['Dominican Republic','do',18.7,-70.2],
+    ['Haiti','ht',19,-72.3],
+    ['Puerto Rico','pr',18.2,-66.6],
+    ['Costa Rica','cr',9.7,-83.8],
+    ['Panama','pa',8.5,-80.8],
+    ['Guatemala','gt',15.8,-90.2],
+    ['Honduras','hn',15.2,-86.2],
+    ['El Salvador','sv',13.8,-88.9],
+    ['Nicaragua','ni',12.9,-85.2],
+    ['Fiji','fj',-17.7,178.1],
+    ['Solomon Islands','sb',-9.6,160.2],
+    ['Samoa','ws',-13.8,-172.1],
+    ['Serbia','rs',44,21,'Serbia'],
+    ['Croatia','hr',45.1,15.2,'Kroasia'],
+    ['Slovenia','si',46.2,14.9],
+    ['Slovakia','sk',48.7,19.7],
+    ['Bulgaria','bg',42.7,25.5],
+    ['Lithuania','lt',55.2,23.9],
+    ['Latvia','lv',56.9,24.6],
+    ['Estonia','ee',58.6,25],
+    ['Belarus','by',53.7,27.95],
+    ['Moldova','md',47.4,28.4],
+    ['Iceland','is',64.96,-19],
+    ['Luxembourg','lu',49.8,6.1],
+    ['Malta','mt',35.9,14.4],
+    ['Bosnia and Herzegovina','ba',43.9,17.7,'Bosnia'],
+    ['Albania','al',41.2,20.2],
+    ['North Macedonia','mk',41.6,21.7,'Macedonia'],
+    ['Montenegro','me',42.7,19.4],
+    ['Kosovo','xk',42.6,20.9]
   ];
 
   // Hints used when the affiliation names no country
@@ -201,7 +282,7 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
         var aff = affs[0] || '';
         var inst = extractInstitution(aff) || unknown;
         var country = detectCountry(aff) || detectCountry(au.aff) || knownCountry(inst) || unknown;
-        if (country === unknown) unresolved[clean(au.aff) || '(empty affiliation)'] = 1;
+        if (country === unknown) unresolved[(clean(au.aff) || '(empty affiliation)') + '  ←  ' + au.name + '  |  ' + (art.title || '')] = 1;
         var c = countries[country] || (countries[country] = {name:country, count:0, arts:{}, insts:{}, m:BY_NAME[country]||null});
         c.count++; c.arts[ai]=1; c.insts[keyOf(inst)]=1;
         var ik = keyOf(inst)+'|'+country;
@@ -346,6 +427,9 @@ async function harvest() {
 }
 
 /* ------------------------------------- SVG ------------------------------------- */
+// Same font stack and colours as the journal's OJS theme
+const FONT = `'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif`;
+const COL = { ink: '#222222', muted: '#757575', faint: '#9e9e9e', line: '#e3e3e3', soft: '#f5f5f5', accent: '#006798', land: '#e2e6ea', ocean: '#f3f7fa' };
 const xmlEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const flagCache = {};
 async function flagData(iso) {
@@ -357,58 +441,121 @@ async function flagData(iso) {
   } catch { flagCache[iso] = null; }
   return flagCache[iso];
 }
-function fit(s, px) { const max = Math.floor(px / 7.1); return s.length > max ? s.slice(0, max - 1).trimEnd() + '…' : s; }
+function fit(s, px, size = 13.5) { const max = Math.floor(px / (size * 0.56)); return s.length > max ? s.slice(0, max - 1).trimEnd() + '…' : s; }
 async function flagSvg(iso, x, y, w, h) {
   const d = await flagData(iso);
-  const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#e0e0e0" stroke="#00000022"/>`;
-  if (d) return `<image href="${d}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 2.5px)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="none" stroke="#00000022"/>`;
-  return box + (iso ? `<text x="${x + w / 2}" y="${y + h / 2 + 3.5}" font-size="9" font-weight="700" fill="#555" text-anchor="middle">${iso.toUpperCase()}</text>` : '');
+  if (d) return `<image href="${d}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="none" stroke="#00000026"/>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#e0e0e0" stroke="#00000022"/>` +
+    (iso ? `<text x="${x + w / 2}" y="${y + h / 2 + 3.5}" font-size="9" font-weight="700" fill="#555" text-anchor="middle">${iso.toUpperCase()}</text>` : '');
 }
+
+// ---- world map (Natural Earth 110m via world-atlas, decoded without dependencies) ----
+const GEO_NAME = {
+  'United States': 'United States of America', 'DR Congo': 'Dem. Rep. Congo', 'Czech Republic': 'Czechia',
+  'Bosnia and Herzegovina': 'Bosnia and Herz.', 'Dominican Republic': 'Dominican Rep.', 'Ivory Coast': "Côte d'Ivoire",
+  'South Sudan': 'S. Sudan', 'Solomon Islands': 'Solomon Is.', 'Eswatini': 'eSwatini', 'North Macedonia': 'Macedonia'
+};
+async function loadWorld() {
+  try {
+    const r = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json', { headers: { 'User-Agent': UA } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const topo = await r.json();
+    const [sx, sy] = topo.transform ? topo.transform.scale : [1, 1], [tx, ty] = topo.transform ? topo.transform.translate : [0, 0];
+    const arcs = topo.arcs.map(arc => { let x = 0, y = 0; return arc.map(([dx, dy]) => (topo.transform ? [(x += dx) * sx + tx, (y += dy) * sy + ty] : [dx, dy])); });
+    const ring = idx => idx.flatMap((i, k) => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; return k ? a.slice(1) : a; });
+    return topo.objects.countries.geometries.filter(g => g.arcs && g.properties && g.properties.name !== 'Antarctica').map(g => ({
+      name: g.properties.name,
+      polys: g.type === 'Polygon' ? [g.arcs.map(ring)] : g.arcs.map(p => p.map(ring))
+    }));
+  } catch (e) { console.warn('World map not available:', e.message); return null; }
+}
+function mapSvg(world, countries, x0, y0, W, H) {
+  const LAT_N = 84, LAT_S = -57, k = Math.min(W / 360, H / (LAT_N - LAT_S));
+  const ox = x0 + (W - 360 * k) / 2, oy = y0 + (H - (LAT_N - LAT_S) * k) / 2;
+  const P = (lon, lat) => [ox + (lon + 180) * k, oy + (LAT_N - lat) * k];
+  const max = countries.reduce((m, c) => Math.max(m, c.count), 1);
+  const byGeo = {}; countries.forEach(c => { byGeo[GEO_NAME[c.name] || c.name] = c; });
+  let s = `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" rx="6" fill="${COL.ocean}"/>`;
+  if (world) {
+    s += `<g stroke="#ffffff" stroke-width="0.5" stroke-linejoin="round">`;
+    for (const f of world) {
+      const d = f.polys.map(poly => poly.map(r => 'M' + r.map(([lo, la]) => P(lo, Math.max(LAT_S, la)).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join('')).join('');
+      const c = byGeo[f.name];
+      s += c ? `<path d="${d}" fill="${COL.accent}" fill-opacity="${(0.22 + 0.5 * Math.sqrt(c.count / max)).toFixed(2)}"/>` : `<path d="${d}" fill="${COL.land}"/>`;
+    }
+    s += `</g>`;
+  }
+  // bubbles, largest first so small ones stay visible on top
+  for (const c of countries.filter(c => c.lat != null).sort((a, b) => b.count - a.count)) {
+    const [cx, cy] = P(c.lng, c.lat), r = 4 + 15 * Math.sqrt(c.count / max);
+    s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${COL.accent}" fill-opacity="0.78" stroke="#fff" stroke-width="1.5"/>`;
+    if (r >= 9) s += `<text x="${cx.toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-size="${r >= 14 ? 11.5 : 10}" font-weight="700" fill="#fff" text-anchor="middle">${c.count}</text>`;
+  }
+  return s;
+}
+
 async function buildSvg(d) {
-  const W = 1000, ROWS = 8, RH = 36, colW = 485, gap = 30, top = 112;
+  const W = 1000, G = 28;
   const C = d.countries.filter(c => c.name !== CONFIG.unknownLabel), I = d.institutions.filter(i => i.name !== CONFIG.unknownLabel);
-  const nRows = Math.max(1, Math.min(ROWS, Math.max(C.length, I.length)));
-  const H = top + 34 + nRows * RH + 44;
+  const world = await loadWorld();
   const date = new Date(d.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Makassar' });
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">`;
+  const head = (x, y, w, t) => `<text x="${x}" y="${y}" font-size="11.5" font-weight="700" fill="${COL.ink}" letter-spacing="0.8">${t}</text><line x1="${x}" x2="${x + w}" y1="${y + 8}" y2="${y + 8}" stroke="${COL.ink}" stroke-width="1.2"/>`;
+
+  // layout
+  const yStats = 0, hStats = 62;
+  const yRow2 = hStats + 34, mapW = 580, mapH = 268, listX = mapW + G, listW = W - listX;
+  const CROWS = 7, CRH = 36;
+  const yRow3 = yRow2 + 18 + mapH + 40, IROWS = Math.min(10, I.length), perCol = Math.ceil(IROWS / 2), IRH = 34, colW = (W - G) / 2;
+  const H = yRow3 + 18 + Math.max(1, perCol) * IRH + 34;
+
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${FONT}">`;
   s += `<rect width="${W}" height="${H}" fill="#fff"/>`;
+
+  // stats
   const stats = [[d.articles, 'Articles'], [d.total, 'Author contributions'], [d.countryCount, 'Countries'], [d.instCount, 'Institutions']];
   const sw = (W - 3 * 12) / 4;
   stats.forEach(([v, l], i) => {
     const x = i * (sw + 12);
-    s += `<rect x="${x}" y="0" width="${sw}" height="64" rx="6" fill="#f5f5f5"/>`;
-    s += `<text x="${x + 16}" y="38" font-size="26" font-weight="700" fill="#222">${v}</text>`;
-    s += `<text x="${x + 16 + String(v).length * 15 + 8}" y="37" font-size="13" fill="#777">${xmlEsc(l)}</text>`;
+    s += `<rect x="${x}" y="${yStats}" width="${sw}" height="${hStats}" rx="6" fill="${COL.soft}"/>`;
+    s += `<text x="${x + 16}" y="${yStats + 39}" font-size="13" fill="${COL.muted}"><tspan font-size="26" font-weight="700" fill="${COL.ink}">${v}</tspan><tspan dx="8">${xmlEsc(l)}</tspan></text>`;
   });
-  // headers
-  s += `<text x="0" y="${top - 14}" font-size="12" font-weight="700" fill="#222" letter-spacing="0.8">AUTHORS BY COUNTRY</text>`;
-  s += `<text x="${colW + gap}" y="${top - 14}" font-size="12" font-weight="700" fill="#222" letter-spacing="0.8">TOP INSTITUTIONS</text>`;
-  s += `<line x1="0" x2="${colW}" y1="${top - 4}" y2="${top - 4}" stroke="#333" stroke-width="1.5"/><line x1="${colW + gap}" x2="${W}" y1="${top - 4}" y2="${top - 4}" stroke="#333" stroke-width="1.5"/>`;
+
+  // map + countries
+  s += head(0, yRow2, mapW, 'GEOGRAPHIC DISTRIBUTION');
+  s += mapSvg(world, C, 0, yRow2 + 18, mapW, mapH);
+  s += head(listX, yRow2, listW, 'AUTHORS BY COUNTRY');
   const max = C.length ? C[0].count : 1;
-  for (let i = 0; i < Math.min(ROWS, C.length); i++) {
-    const c = C[i], y = top + 8 + i * RH, pct = d.total ? c.count / d.total * 100 : 0;
-    s += await flagSvg(c.iso, 0, y, 30, 21);
-    s += `<text x="42" y="${y + 15}" font-size="14" font-weight="700" fill="#222">${xmlEsc(fit(c.name, 230))}</text>`;
-    s += `<rect x="250" y="${y + 6}" width="160" height="8" rx="4" fill="#f0f0f0"/><rect x="250" y="${y + 6}" width="${Math.max(4, 160 * c.count / max).toFixed(1)}" height="8" rx="4" fill="#1f6f8b"/>`;
-    s += `<text x="${colW}" y="${y + 15}" font-size="13" text-anchor="end" fill="#777"><tspan font-weight="700" fill="#222">${c.count}</tspan> · ${pct.toFixed(pct < 10 ? 1 : 0)}%</text>`;
+  for (let i = 0; i < Math.min(CROWS, C.length); i++) {
+    const c = C[i], y = yRow2 + 26 + i * CRH, pct = d.total ? c.count / d.total * 100 : 0;
+    s += await flagSvg(c.iso, listX, y, 30, 21);
+    s += `<text x="${listX + 42}" y="${y + 12}" font-size="13.5" font-weight="700" fill="${COL.ink}">${xmlEsc(fit(c.name, listW - 140))}</text>`;
+    s += `<text x="${W}" y="${y + 12}" font-size="12" text-anchor="end" fill="${COL.muted}"><tspan font-weight="700" font-size="13.5" fill="${COL.ink}">${c.count}</tspan> · ${pct.toFixed(pct < 10 ? 1 : 0)}%</text>`;
+    s += `<rect x="${listX + 42}" y="${y + 19}" width="${listW - 42}" height="5" rx="2.5" fill="#eeeeee"/><rect x="${listX + 42}" y="${y + 19}" width="${Math.max(4, (listW - 42) * c.count / max).toFixed(1)}" height="5" rx="2.5" fill="${COL.accent}"/>`;
   }
-  if (C.length > ROWS) s += `<text x="0" y="${top + 8 + ROWS * RH + 12}" font-size="12" fill="#777">+ ${C.length - ROWS} more countries</text>`;
-  const x0 = colW + gap;
-  for (let i = 0; i < Math.min(ROWS, I.length); i++) {
-    const it = I[i], y = top + 8 + i * RH;
-    s += `<text x="${x0 + 14}" y="${y + 15}" font-size="12" fill="#999" text-anchor="end">${i + 1}</text>`;
-    s += await flagSvg(it.iso, x0 + 24, y + 3, 22, 15);
-    s += `<text x="${x0 + 56}" y="${y + 15}" font-size="13.5" font-weight="700" fill="#222">${xmlEsc(fit(it.name, W - x0 - 56 - 95))}</text>`;
-    s += `<text x="${W}" y="${y + 15}" font-size="12" text-anchor="end" fill="#777"><tspan font-weight="700" fill="#222" font-size="13.5">${it.count}</tspan> ${it.count === 1 ? 'author' : 'authors'}</text>`;
-    if (i < Math.min(ROWS, I.length) - 1) s += `<line x1="${x0}" x2="${W}" y1="${y + RH - 6}" y2="${y + RH - 6}" stroke="#eee"/>`;
+  if (C.length > CROWS) s += `<text x="${listX}" y="${yRow2 + 26 + CROWS * CRH + 8}" font-size="12" fill="${COL.muted}">+ ${C.length - CROWS} more ${C.length - CROWS === 1 ? 'country' : 'countries'}</text>`;
+
+  // institutions in two columns
+  s += head(0, yRow3, W, 'TOP INSTITUTIONS');
+  for (let i = 0; i < IROWS; i++) {
+    const it = I[i], col = i < perCol ? 0 : 1, row = col ? i - perCol : i;
+    const x0 = col * (colW + G), y = yRow3 + 22 + row * IRH;
+    s += `<text x="${x0 + 16}" y="${y + 14}" font-size="12" fill="${COL.faint}" text-anchor="end">${i + 1}</text>`;
+    s += await flagSvg(it.iso, x0 + 26, y + 2, 22, 15);
+    s += `<text x="${x0 + 58}" y="${y + 14}" font-size="13.5" font-weight="700" fill="${COL.ink}">${xmlEsc(fit(it.name, colW - 58 - 90))}</text>`;
+    s += `<text x="${x0 + colW}" y="${y + 14}" font-size="12" text-anchor="end" fill="${COL.muted}"><tspan font-weight="700" font-size="13.5" fill="${COL.ink}">${it.count}</tspan> ${it.count === 1 ? 'author' : 'authors'}</text>`;
+    if (row < perCol - 1) s += `<line x1="${x0}" x2="${x0 + colW}" y1="${y + IRH - 8}" y2="${y + IRH - 8}" stroke="${COL.line}"/>`;
   }
-  if (I.length > ROWS) s += `<text x="${x0}" y="${top + 8 + ROWS * RH + 12}" font-size="12" fill="#777">+ ${I.length - ROWS} more institutions</text>`;
-  s += `<text x="${W}" y="${H - 6}" font-size="11" fill="#999" text-anchor="end">Counted per author per article · updated ${xmlEsc(date)}</text>`;
+  const moreI = I.length - IROWS;
+  s += `<text x="0" y="${H - 8}" font-size="11.5" fill="${COL.muted}">${moreI > 0 ? `+ ${moreI} more institutions · ` : ''}Click for the interactive map and full list</text>`;
+  s += `<text x="${W}" y="${H - 8}" font-size="11" fill="${COL.faint}" text-anchor="end">Counted per author per article · updated ${xmlEsc(date)}</text>`;
   return s + '</svg>';
 }
 
 /* ------------------------------------- main ------------------------------------- */
 const { source, articles } = await harvest();
+// fill in missing affiliations from config.json "authorAffiliations" ("Author name": "Institution, Country")
+const AFF = {}; for (const [k, v] of Object.entries(CONFIG.authorAffiliations)) AFF[keyOf(k)] = v;
+for (const art of articles) for (const au of art.authors) if (!clean(au.aff) && AFF[keyOf(au.name)]) au.aff = AFF[keyOf(au.name)];
 if (!articles.length) { console.error('No articles with authors found — keeping previous data.'); process.exit(1); }
 const a = analyse(articles);
 const generated = new Date().toISOString();

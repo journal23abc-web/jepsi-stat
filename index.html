@@ -12,8 +12,8 @@
 -->
 <style>
   html,body{margin:0;background:transparent}
-  .jc{--ink:#333;--head:#222;--muted:#777;--line:#ddd;--soft:#f5f5f5;--soft2:#e0e0e0;--accent:#1f6f8b;--accent-dk:#134b5f;
-      font-family:Arial,Helvetica,sans-serif;color:var(--ink);font-size:13.5px;line-height:1.4;box-sizing:border-box}
+  .jc{--ink:rgba(0,0,0,.87);--head:rgba(0,0,0,.87);--muted:rgba(0,0,0,.54);--line:#ddd;--soft:#f5f5f5;--soft2:#e0e0e0;--accent:#006798;--accent-dk:#004b6e;
+      font-family:"Noto Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;color:var(--ink);font-size:14px;line-height:1.4;box-sizing:border-box}
   .jc *{box-sizing:border-box}
   .jc-top{display:flex;gap:10px;margin-bottom:12px;align-items:stretch}
   .jc-stat{flex:1 1 0;background:var(--soft);border-radius:6px;padding:10px 14px;display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -29,6 +29,8 @@
   .jc-card h3 small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:11.5px}
   .jc-scroll{flex:1 1 auto;overflow:auto;min-height:0;margin:0 -4px;padding:0 4px}
   #jc-map{flex:1 1 auto;border-radius:4px;background:var(--soft);z-index:0;min-height:0}
+  #jc-map .leaflet-tile-pane{filter:grayscale(1) brightness(1.06) contrast(.9)}
+  #jc-map .leaflet-control-attribution{font-size:10px}
   .jc-nomap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:12.5px;background:var(--soft);border-radius:4px;padding:10px}
   /* flags */
   .jc-flag{width:28px;height:20px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12);background:var(--soft2);flex:0 0 auto;display:inline-block}
@@ -38,7 +40,7 @@
   .jc-clist{list-style:none;margin:0;padding:0}
   .jc-crow{display:grid;grid-template-columns:28px 1fr auto;gap:5px 10px;align-items:center;padding:7px 6px;border-radius:5px;cursor:pointer}
   .jc-crow:hover{background:var(--soft)}
-  .jc-crow.on{background:#e8f2f5;box-shadow:inset 3px 0 0 var(--accent)}
+  .jc-crow.on{background:#e5f1f7;box-shadow:inset 3px 0 0 var(--accent)}
   .jc-cname{font-weight:700;color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .jc-cnum{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
   .jc-cnum b{color:var(--head);font-size:13.5px}
@@ -47,7 +49,7 @@
   /* institutions */
   .jc-tools2{display:flex;gap:6px;margin-bottom:8px}
   .jc-tools2 input{flex:1;min-width:0;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:4px;padding:6px 9px;background:#fff;color:var(--ink)}
-  .jc-chip{display:inline-flex;align-items:center;gap:5px;background:#e8f2f5;color:var(--accent-dk);border-radius:12px;padding:2px 4px 2px 8px;font-size:11.5px;font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer;border:0;font-family:inherit}
+  .jc-chip{display:inline-flex;align-items:center;gap:5px;background:#e5f1f7;color:var(--accent-dk);border-radius:12px;padding:2px 4px 2px 8px;font-size:11.5px;font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer;border:0;font-family:inherit}
   .jc-chip i{font-style:normal;font-weight:700;padding:0 4px}
   .jc-ilist{list-style:none;margin:0;padding:0}
   .jc-irow{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:start;padding:7px 2px;border-bottom:1px solid #eee}
@@ -164,9 +166,10 @@
     if (typeof L === 'undefined') { el.outerHTML = '<div class="jc-nomap">Map unavailable<br>(map library could not be loaded)</div>'; return; }
     if (!STATE.map) {
       STATE.map = L.map(el, {scrollWheelZoom:false, worldCopyJump:true}).setView([10, 60], 2);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 8, subdomains:'abcd',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a> &copy; <a href="https://carto.com/" target="_blank">CARTO</a>'
+      // OpenStreetMap tiles: free, no API key (shown in soft grey via CSS)
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 8,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
       }).addTo(STATE.map);
     }
     if (STATE.layer) STATE.layer.remove();
@@ -175,8 +178,8 @@
     STATE.layer = L.featureGroup(pts.map(function(c){
       var on = STATE.filter===c.name;
       return L.circleMarker([c.m.lat,c.m.lng], {
-        radius: 6 + 20*Math.sqrt(c.count/max), color: on ? '#134b5f' : '#1f6f8b', weight: on?3:1.5,
-        fillColor:'#1f6f8b', fillOpacity: on ? .75 : .45
+        radius: 6 + 20*Math.sqrt(c.count/max), color: on ? '#004b6e' : '#006798', weight: on?3:1.5,
+        fillColor:'#006798', fillOpacity: on ? .75 : .45
       }).bindTooltip('<img src="https://flagcdn.com/w40/'+c.m.iso+'.png" style="width:20px;vertical-align:-3px;margin-right:5px">'+
                      '<b>'+esc(c.name)+'</b><br>'+c.count+' author contributions<br>'+c.articles+' articles · '+c.instCount+' institutions')
         .on('click', function(){ setFilter(STATE.filter===c.name ? '' : c.name); });
