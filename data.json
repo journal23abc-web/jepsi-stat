@@ -1,21 +1,21 @@
 {
  "journal": "JEPSI",
  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
- "generated": "2026-11-28T03:38:59.202Z",
+ "generated": "2026-11-28T03:55:52.108Z",
  "source": "oai",
  "articles": 30,
  "total": 90,
- "countryCount": 13,
- "instCount": 22,
+ "countryCount": 14,
+ "instCount": 21,
  "countries": [
   {
    "name": "Indonesia",
    "iso": "id",
    "lat": -2.5,
    "lng": 118,
-   "count": 57,
+   "count": 59,
    "articles": 16,
-   "institutions": 4
+   "institutions": 3
   },
   {
    "name": "India",
@@ -32,6 +32,15 @@
    "lat": 15.8,
    "lng": 101,
    "count": 5,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Mongolia",
+   "iso": "mn",
+   "lat": 46.9,
+   "lng": 103.8,
+   "count": 3,
    "articles": 1,
    "institutions": 1
   },
@@ -124,15 +133,6 @@
    "count": 1,
    "articles": 1,
    "institutions": 1
-  },
-  {
-   "name": "Not specified",
-   "iso": "",
-   "lat": null,
-   "lng": null,
-   "count": 5,
-   "articles": 3,
-   "institutions": 2
   }
  ],
  "institutions": [
@@ -140,11 +140,12 @@
    "name": "Universitas Negeri Makassar",
    "country": "Indonesia",
    "iso": "id",
-   "count": 49,
+   "count": 52,
    "articles": 13,
    "variants": [
     "Universitas Negeri Makassar",
-    "Universitas Negeri Makassar, Indonesia"
+    "Universitas Negeri Makassar, Indonesia",
+    "Universitas Negeri Makasasr, Indonesia"
    ]
   },
   {
@@ -190,8 +191,8 @@
   },
   {
    "name": "National University of Mongolia",
-   "country": "Not specified",
-   "iso": "",
+   "country": "Mongolia",
+   "iso": "mn",
    "count": 3,
    "articles": 1,
    "variants": [
@@ -249,7 +250,7 @@
    ]
   },
   {
-   "name": "Higher Education",
+   "name": "Higher Education, Psychology, and Policy Analysis Laboratory",
    "country": "South Korea",
    "iso": "kr",
    "count": 1,
@@ -347,28 +348,7 @@
    "variants": [
     "Tribhuvan University, Nepal"
    ]
-  },
-  {
-   "name": "Universitas Negeri Makasasr",
-   "country": "Indonesia",
-   "iso": "id",
-   "count": 1,
-   "articles": 1,
-   "variants": [
-    "Universitas Negeri Makasasr, Indonesia"
-   ]
-  },
-  {
-   "name": "Not specified",
-   "country": "Not specified",
-   "iso": "",
-   "count": 2,
-   "articles": 2,
-   "variants": []
   }
  ],
- "unresolved": [
-  "(empty affiliation)",
-  "Business School, National University of Mongolia, Ulaanbaatar, Mongolia"
- ]
+ "unresolved": []
 }
