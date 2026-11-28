@@ -1,0 +1,13 @@
+{
+  "journalName": "JEPSI",
+  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
+  "countryOverrides": {
+    "Global Research Collaboration": "Indonesia"
+  },
+  "institutionAliases": {
+    "UNM": "Universitas Negeri Makassar",
+    "State University of Makassar": "Universitas Negeri Makassar",
+    "Makassar State University": "Universitas Negeri Makassar",
+    "Hasanuddin University": "Universitas Hasanuddin"
+  }
+}

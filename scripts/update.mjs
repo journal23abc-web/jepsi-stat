@@ -1,0 +1,426 @@
+// Harvests author affiliations from the OJS journal and writes data.json + contributions.svg
+// Runs in GitHub Actions (Node 20+, no dependencies).
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cfgFile = JSON.parse(await fs.readFile(path.join(ROOT, 'config.json'), 'utf8'));
+const CONFIG = {
+  journalUrl: (process.env.JOURNAL_URL || cfgFile.journalUrl).replace(/\/+$/, ''),
+  journalName: cfgFile.journalName || 'Journal',
+  pageUrl: cfgFile.pageUrl || '',
+  unknownLabel: 'Not specified',
+  countryOverrides: cfgFile.countryOverrides || {},
+  institutionAliases: cfgFile.institutionAliases || {},
+  concurrency: 4
+};
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';
+
+/* ---------------- country detection & institution names (shared logic) ---------------- */
+  // [name, iso2, lat, lng, ...aliases]   (aliases in ALL CAPS of 2-3 letters are matched case-sensitively)
+  var COUNTRIES = [
+    ['Indonesia','id',-2.5,118,'Republic of Indonesia','Republik Indonesia','INA'],
+    ['Malaysia','my',4.2,102,'MY'],
+    ['Singapore','sg',1.35,103.8,'Singapura'],
+    ['Brunei','bn',4.5,114.7,'Brunei Darussalam'],
+    ['Thailand','th',15.8,101,'Thai'],
+    ['Philippines','ph',12.9,122,'Filipina','The Philippines'],
+    ['Vietnam','vn',16,107.8,'Viet Nam'],
+    ['Timor-Leste','tl',-8.8,125.7,'Timor Leste','East Timor'],
+    ['Myanmar','mm',21.9,96,'Burma'],
+    ['Cambodia','kh',12.6,105,'Kamboja'],
+    ['Laos','la',19.9,102.5,'Lao PDR'],
+    ['India','in',21,78],
+    ['Pakistan','pk',30.4,69.3],
+    ['Bangladesh','bd',23.7,90.4],
+    ['Sri Lanka','lk',7.9,80.8],
+    ['Nepal','np',28.4,84.1],
+    ['Afghanistan','af',33.9,67.7],
+    ['China','cn',35.9,104.2,'PR China','P.R. China','P. R. China','People\'s Republic of China','Tiongkok','PRC'],
+    ['Hong Kong','hk',22.3,114.2,'Hongkong'],
+    ['Taiwan','tw',23.7,121],
+    ['Japan','jp',36.2,138.3,'Jepang'],
+    ['South Korea','kr',35.9,127.8,'Korea','Republic of Korea','Korea Selatan'],
+    ['Saudi Arabia','sa',23.9,45.1,'Arab Saudi','Kingdom of Saudi Arabia','KSA'],
+    ['United Arab Emirates','ae',23.4,53.8,'Uni Emirat Arab','UAE'],
+    ['Qatar','qa',25.3,51.2],
+    ['Oman','om',21.5,55.9],
+    ['Kuwait','kw',29.3,47.5],
+    ['Bahrain','bh',26,50.5],
+    ['Yemen','ye',15.6,48.5,'Yaman'],
+    ['Jordan','jo',30.6,36.2,'Yordania'],
+    ['Palestine','ps',31.9,35.2,'Palestina'],
+    ['Lebanon','lb',33.9,35.9,'Lebanon'],
+    ['Iraq','iq',33.2,43.7,'Irak'],
+    ['Iran','ir',32.4,53.7,'Islamic Republic of Iran'],
+    ['Turkey','tr',39,35.2,'Türkiye','Turkiye','Turki'],
+    ['Kazakhstan','kz',48,66.9],
+    ['Uzbekistan','uz',41.4,64.6],
+    ['Egypt','eg',26.8,30.8,'Mesir'],
+    ['Morocco','ma',31.8,-7.1,'Maroko'],
+    ['Algeria','dz',28,1.7,'Aljazair'],
+    ['Tunisia','tn',33.9,9.5],
+    ['Libya','ly',26.3,17.2,'Libia'],
+    ['Sudan','sd',12.9,30.2],
+    ['Nigeria','ng',9.1,8.7],
+    ['Ghana','gh',7.9,-1],
+    ['Kenya','ke',-0.02,37.9],
+    ['Ethiopia','et',9.1,40.5],
+    ['Tanzania','tz',-6.4,34.9],
+    ['Uganda','ug',1.4,32.3],
+    ['South Africa','za',-30.6,22.9,'Afrika Selatan'],
+    ['Russia','ru',61.5,105.3,'Russian Federation','Rusia'],
+    ['Ukraine','ua',48.4,31.2],
+    ['Poland','pl',51.9,19.1,'Polandia'],
+    ['Germany','de',51.2,10.4,'Jerman','Deutschland'],
+    ['France','fr',46.2,2.2,'Prancis','Perancis'],
+    ['Netherlands','nl',52.1,5.3,'The Netherlands','Belanda','Holland'],
+    ['Belgium','be',50.5,4.5,'Belgia'],
+    ['United Kingdom','gb',54,-2,'England','Scotland','Wales','Northern Ireland','Great Britain','Inggris','UK','U.K.'],
+    ['Ireland','ie',53.4,-8.2,'Irlandia'],
+    ['Spain','es',40.5,-3.7,'Spanyol'],
+    ['Portugal','pt',39.4,-8.2],
+    ['Italy','it',41.9,12.6,'Italia'],
+    ['Greece','gr',39.1,21.8,'Yunani'],
+    ['Switzerland','ch',46.8,8.2,'Swiss'],
+    ['Austria','at',47.5,14.6],
+    ['Czech Republic','cz',49.8,15.5,'Czechia','Ceko'],
+    ['Hungary','hu',47.2,19.5,'Hungaria'],
+    ['Romania','ro',45.9,25,'Rumania'],
+    ['Sweden','se',60.1,18.6,'Swedia'],
+    ['Norway','no',60.5,8.5,'Norwegia'],
+    ['Finland','fi',61.9,25.7,'Finlandia'],
+    ['Denmark','dk',56.3,9.5,'Denmark'],
+    ['United States','us',39.8,-98.6,'United States of America','Amerika Serikat','USA','U.S.A.','U.S.A','US'],
+    ['Canada','ca',56.1,-106.3,'Kanada'],
+    ['Mexico','mx',23.6,-102.6,'Meksiko'],
+    ['Brazil','br',-14.2,-51.9,'Brasil'],
+    ['Argentina','ar',-38.4,-63.6],
+    ['Chile','cl',-35.7,-71.5,'Cile'],
+    ['Colombia','co',4.6,-74.3,'Kolombia'],
+    ['Peru','pe',-9.2,-75],
+    ['Australia','au',-25.3,133.8],
+    ['New Zealand','nz',-40.9,174.9,'Selandia Baru'],
+    ['Papua New Guinea','pg',-6.3,143.9,'Papua Nugini','PNG']
+  ];
+
+  // Hints used when the affiliation names no country
+  var MY_HINT = /\bUniversiti\b|Kuala Lumpur|Selangor|Johor|Pulau Pinang|Penang|Sabah|Sarawak|Kedah|Kelantan|Terengganu|Pahang|Melaka|Negeri Sembilan|Perlis|Putrajaya|Shah Alam|Bangi|Serdang/i;
+  var ID_HINT = /\b(Universitas|Institut|Politeknik|Sekolah Tinggi|STKIP|STAIN|STAI|IAIN|UIN|STIE|STIKES|STIKOM|STMIK|Akademi|Kementerian|Dinas|Balai|SMAN?|SMKN?|SMPN?|SDN?|MAN|MTsN?|Madrasah|Pesantren|Makassar|Jakarta|Bandung|Surabaya|Yogyakarta|Jogjakarta|Medan|Semarang|Malang|Padang|Palembang|Gorontalo|Kendari|Palu|Manado|Ambon|Jayapura|Mataram|Kupang|Denpasar|Banjarmasin|Pontianak|Samarinda|Balikpapan|Pekanbaru|Jambi|Bengkulu|Lampung|Banda Aceh|Aceh|Surakarta|Bogor|Depok|Tangerang|Bekasi|Parepare|Palopo|Gowa|Maros|Bone|Ternate|Sorong|Bali|Sulawesi|Kalimantan|Sumatera|Sumatra|Jawa|Papua|Maluku|Nusa Tenggara|Banten|Riau)\b/i;
+
+  var INST_WORD = /(universit|institut|polytechnic|politeknik|college|school|sekolah|academy|akademi|stkip|stain|stai|iain|uin|stie|stikes|stmik|ministry|kementerian|dinas|centre|center|agency|badan|balai|hospital|rumah sakit|foundation|yayasan|madrasah|pesantren|\bsma|\bsmk|\bsmp)/i;
+  var SUBUNIT = /^(faculty|fakultas|department|departement|departemen|dept\.?|jurusan|program|prodi|study program|graduate school|pascasarjana|postgraduate|laborator|division|unit|magister|master|doctoral|doktor|s[123]\b)/i;
+  var NOISE = /^(jl\.?|jln\.?|jalan|street|st\.|road|rd\.|po box|p\.o\.|kampus|campus|email|e-mail|telp|phone|kode pos)\b|@|^\d[\d\s-]*$/i;
+
+  /* ------------------------------ helpers ------------------------------ */
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+  function clean(s){return (s||'').replace(/\s+/g,' ').replace(/^[\s,;.\-–]+|[\s,;.\-–]+$/g,'').trim();}
+  function keyOf(s){return clean(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+
+  var MATCHERS = COUNTRIES.map(function (c) {
+    var terms = [c[0]].concat(c.slice(4));
+    var codes = terms.filter(function(t){return /^[A-Z.]{2,6}$/.test(t);});
+    var words = terms.filter(function(t){return codes.indexOf(t)<0;});
+    return {
+      name:c[0], iso:c[1], lat:c[2], lng:c[3],
+      wordRe: new RegExp('(?:^|[^\\p{L}])(?:'+words.map(reEsc).join('|')+')(?=$|[^\\p{L}])','iu'),
+      codeRe: codes.length ? new RegExp('(?:^|[^A-Za-z])(?:'+codes.map(reEsc).join('|')+')(?=$|[^A-Za-z])') : null,
+      exact: terms.map(keyOf)
+    };
+  });
+  var BY_NAME = {}; MATCHERS.forEach(function(m){BY_NAME[m.name]=m;});
+
+  function isCountryOnly(seg){var k=keyOf(seg);return MATCHERS.some(function(m){return m.exact.indexOf(k)>=0;});}
+
+  function detectCountry(aff){
+    if(!aff) return null;
+    var low = aff.toLowerCase();
+    for (var k in CONFIG.countryOverrides) if (low.indexOf(k.toLowerCase())>=0) return CONFIG.countryOverrides[k];
+    var parts = aff.split(/[,;\n()|\/]/).map(clean).filter(Boolean).reverse();   // country is usually last
+    for (var i=0;i<parts.length;i++){
+      for (var j=0;j<MATCHERS.length;j++){
+        var m = MATCHERS[j];
+        if (m.wordRe.test(parts[i]) || (m.codeRe && m.codeRe.test(parts[i]))) return m.name;
+      }
+    }
+    if (MY_HINT.test(aff)) return 'Malaysia';
+    if (ID_HINT.test(aff)) return 'Indonesia';
+    return null;
+  }
+
+  var ALIAS = null;
+  function aliasMap(){
+    if(!ALIAS){ALIAS={};for(var k in CONFIG.institutionAliases) ALIAS[keyOf(k)]=CONFIG.institutionAliases[k];}
+    return ALIAS;
+  }
+
+  function extractInstitution(aff){
+    aff = clean(aff);
+    if(!aff) return '';
+    var al = aliasMap();
+    if (al[keyOf(aff)]) return al[keyOf(aff)];
+    var parts = aff.split(/[,;\n|]| - | – /).map(clean).filter(function(p){return p && !NOISE.test(p) && !isCountryOnly(p);});
+    if(!parts.length) return '';
+    var best =
+      parts.filter(function(p){return /univ/i.test(p) && !SUBUNIT.test(p);})[0] ||
+      parts.filter(function(p){return INST_WORD.test(p) && !SUBUNIT.test(p);})[0] ||
+      parts.filter(function(p){return !SUBUNIT.test(p);})[0] ||
+      parts[0];
+    // "Fakultas Teknik Universitas X" (no comma) -> "Universitas X"
+    if (SUBUNIT.test(best)) {
+      var m = best.match(/\b(Universitas|Universiti|Institut|Politeknik|Sekolah Tinggi|University of|Institute of)\b.*$/i);
+      if (m && m.index>0) best = m[0];
+    }
+    best = clean(best.replace(/\s*\(\s*\)\s*/g,' '));
+    return al[keyOf(best)] || best;
+  }
+
+
+
+/* ------------------------------------ analysis ------------------------------------ */
+  /* ------------------------------ analysis ------------------------------ */
+  function analyse(articles){
+    var countries = {}, insts = {}, total = 0, unknown = CONFIG.unknownLabel;
+    // pass 1: learn each institution's country from affiliations that name it
+    var known = {}, unresolved = {};
+    articles.forEach(function(art){ art.authors.forEach(function(au){
+      var aff = (au.aff||'').split(/\s*;\s*/).filter(Boolean)[0] || '';
+      var c = detectCountry(aff), i = extractInstitution(aff);
+      if (c && i) { var k = keyOf(i); known[k] = known[k] || {}; known[k][c] = (known[k][c]||0) + 1; }
+    }); });
+    function knownCountry(inst){
+      var m = known[keyOf(inst)]; if (!m) return null;
+      return Object.keys(m).sort(function(a,b){return m[b]-m[a];})[0];
+    }
+    articles.forEach(function(art, ai){
+      art.authors.forEach(function(au){
+        total++;
+        var affs = (au.aff||'').split(/\s*;\s*/).filter(Boolean);
+        var aff = affs[0] || '';
+        var inst = extractInstitution(aff) || unknown;
+        var country = detectCountry(aff) || detectCountry(au.aff) || knownCountry(inst) || unknown;
+        if (country === unknown) unresolved[clean(au.aff) || '(empty affiliation)'] = 1;
+        var c = countries[country] || (countries[country] = {name:country, count:0, arts:{}, insts:{}, m:BY_NAME[country]||null});
+        c.count++; c.arts[ai]=1; c.insts[keyOf(inst)]=1;
+        var ik = keyOf(inst)+'|'+country;
+        var it = insts[ik] || (insts[ik] = {name:inst, country:country, count:0, arts:{}, variants:{}});
+        it.count++; it.arts[ai]=1; if (aff) it.variants[aff]=1;
+      });
+    });
+    var cl = Object.keys(countries).map(function(k){var c=countries[k];c.articles=Object.keys(c.arts).length;c.instCount=Object.keys(c.insts).length;return c;})
+      .sort(function(a,b){return (a.name===unknown)-(b.name===unknown) || b.count-a.count || a.name.localeCompare(b.name);});
+    var il = Object.keys(insts).map(function(k){var i=insts[k];i.articles=Object.keys(i.arts).length;return i;})
+      .sort(function(a,b){return (a.name===unknown)-(b.name===unknown) || b.count-a.count || b.articles-a.articles || a.name.localeCompare(b.name);});
+    return {
+      articles: articles.length, total: total, countries: cl, institutions: il,
+      countryCount: cl.filter(function(c){return c.name!==unknown;}).length,
+      instCount: il.filter(function(i){return i.name!==unknown;}).length,
+      unresolved: Object.keys(unresolved)
+    };
+  }
+
+  
+
+/* ------------------------------------ fetching ------------------------------------ */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function get(url) {
+  let last;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xml;q=0.9,*/*;q=0.8' } });
+      if (r.ok) return await r.text();
+      last = new Error(`HTTP ${r.status} for ${url}`);
+      if (r.status === 404) break;
+    } catch (e) { last = e; }
+    await sleep(1500 * (i + 1));
+  }
+  throw last;
+}
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+function decode(s) {
+  return (s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) =>
+      e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (ENT[e.toLowerCase()] ?? m));
+}
+function attr(tag, name) {
+  const m = tag.match(new RegExp('\\b' + name + '\\s*=\\s*("([^"]*)"|\'([^\']*)\')', 'i'));
+  return m ? decode(m[2] ?? m[3]) : '';
+}
+
+async function viaOAI() {
+  const base = CONFIG.journalUrl + '/oai';
+  let url = base + '?verb=ListRecords&metadataPrefix=marcxml';
+  const articles = [];
+  for (let page = 0; url && page < 500; page++) {
+    const xml = await get(url);
+    const err = xml.match(/<error\s+code="([^"]+)"[^>]*>([\s\S]*?)<\/error>/);
+    if (err) { if (err[1] === 'noRecordsMatch') break; throw new Error('OAI error: ' + err[1] + ' ' + err[2]); }
+    if (!/<ListRecords/.test(xml)) throw new Error('Not an OAI-PMH response');
+    const chunks = xml.split(/<header\b/).slice(1);
+    for (const ch of chunks) {
+      if (/^[^>]*status="deleted"/.test(ch)) continue;
+      let title = '', link = ''; const authors = [], seen = new Set();
+      for (const f of ch.matchAll(/<(?:\w+:)?datafield\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?datafield>/g)) {
+        const tag = attr(f[1], 'tag');
+        const subs = {};
+        for (const s of f[2].matchAll(/<(?:\w+:)?subfield\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?subfield>/g)) {
+          const code = attr(s[1], 'code'); if (!(code in subs)) subs[code] = clean(decode(s[2]));
+        }
+        if (tag === '245' && !title) title = subs.a || '';
+        else if (tag === '856' && !link) link = subs.u || '';
+        else if (tag === '100' || tag === '720') {
+          const role = subs['4'] || subs.e || '';
+          if (!subs.a || (role && !/aut/i.test(role))) continue;
+          const k = keyOf(subs.a); if (seen.has(k)) continue; seen.add(k);
+          authors.push({ name: subs.a, aff: subs.u || '' });
+        }
+      }
+      if (authors.length) articles.push({ title, url: link, authors });
+    }
+    const tok = xml.match(/<resumptionToken[^>]*>([^<]+)<\/resumptionToken>/);
+    url = tok && tok[1].trim() ? base + '?verb=ListRecords&resumptionToken=' + encodeURIComponent(decode(tok[1].trim())) : null;
+  }
+  return articles;
+}
+
+async function pool(items, n, fn) {
+  const out = new Array(items.length); let i = 0;
+  async function worker() { while (i < items.length) { const k = i++; try { out[k] = await fn(items[k], k); } catch (e) { console.warn('  skip:', e.message); out[k] = null; } } }
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
+  return out;
+}
+
+async function viaScrape() {
+  const base = CONFIG.journalUrl;
+  const ids = (html, pageUrl, re) => {
+    const out = [];
+    for (const m of html.matchAll(/href\s*=\s*"([^"]+)"/gi)) {
+      let u; try { u = new URL(decode(m[1]), pageUrl).href; } catch { continue; }
+      const x = u.match(re); if (x) out.push(x[1]);
+    }
+    return out;
+  };
+  const issueRe = /\/issue\/view\/(\d+)\/?(?:[?#].*)?$/, artRe = /\/article\/view\/(\d+)\/?(?:[?#].*)?$/;
+  const issues = new Set();
+  for (let p = 1; p < 60; p++) {
+    const url = base + '/issue/archive' + (p > 1 ? '/' + p : '');
+    const html = await get(url);
+    const before = issues.size; ids(html, url, issueRe).forEach(x => issues.add(x));
+    if (issues.size === before || !/class="[^"]*\bnext\b/.test(html)) break;
+  }
+  console.log(`  ${issues.size} issues`);
+  const arts = new Set();
+  await pool([...issues], CONFIG.concurrency, async id => {
+    const url = base + '/issue/view/' + id; ids(await get(url), url, artRe).forEach(x => arts.add(x));
+  });
+  console.log(`  ${arts.size} articles`);
+  const list = await pool([...arts], CONFIG.concurrency, async id => {
+    const url = base + '/article/view/' + id;
+    const html = await get(url);
+    const authors = []; let title = '';
+    for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+      const name = attr(m[0], 'name').toLowerCase(), c = clean(attr(m[0], 'content'));
+      if (name === 'citation_title') title = c;
+      else if (name === 'citation_author' && c) authors.push({ name: c, aff: '' });
+      else if (name === 'citation_author_institution' && authors.length) {
+        const a = authors[authors.length - 1]; a.aff = a.aff ? a.aff + '; ' + c : c;
+      }
+    }
+    return authors.length ? { title, url, authors } : null;
+  });
+  return list.filter(Boolean);
+}
+
+async function harvest() {
+  try {
+    const a = await viaOAI();
+    const withAff = a.filter(x => x.authors.some(y => y.aff)).length;
+    console.log(`OAI: ${a.length} articles, ${withAff} with affiliations`);
+    if (a.length && withAff / a.length > 0.5) return { source: 'oai', articles: a };
+  } catch (e) { console.warn('OAI failed:', e.message); }
+  console.log('Reading article pages instead…');
+  const a = await viaScrape();
+  return { source: 'pages', articles: a };
+}
+
+/* ------------------------------------- SVG ------------------------------------- */
+const xmlEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const flagCache = {};
+async function flagData(iso) {
+  if (!iso) return null;
+  if (iso in flagCache) return flagCache[iso];
+  try {
+    const r = await fetch(`https://flagcdn.com/w80/${iso}.png`, { headers: { 'User-Agent': UA } });
+    flagCache[iso] = r.ok ? 'data:image/png;base64,' + Buffer.from(await r.arrayBuffer()).toString('base64') : null;
+  } catch { flagCache[iso] = null; }
+  return flagCache[iso];
+}
+function fit(s, px) { const max = Math.floor(px / 7.1); return s.length > max ? s.slice(0, max - 1).trimEnd() + '…' : s; }
+async function flagSvg(iso, x, y, w, h) {
+  const d = await flagData(iso);
+  const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#e0e0e0" stroke="#00000022"/>`;
+  if (d) return `<image href="${d}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 2.5px)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="none" stroke="#00000022"/>`;
+  return box + (iso ? `<text x="${x + w / 2}" y="${y + h / 2 + 3.5}" font-size="9" font-weight="700" fill="#555" text-anchor="middle">${iso.toUpperCase()}</text>` : '');
+}
+async function buildSvg(d) {
+  const W = 1000, ROWS = 8, RH = 36, colW = 485, gap = 30, top = 112;
+  const C = d.countries.filter(c => c.name !== CONFIG.unknownLabel), I = d.institutions.filter(i => i.name !== CONFIG.unknownLabel);
+  const nRows = Math.max(1, Math.min(ROWS, Math.max(C.length, I.length)));
+  const H = top + 34 + nRows * RH + 44;
+  const date = new Date(d.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Makassar' });
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">`;
+  s += `<rect width="${W}" height="${H}" fill="#fff"/>`;
+  const stats = [[d.articles, 'Articles'], [d.total, 'Author contributions'], [d.countryCount, 'Countries'], [d.instCount, 'Institutions']];
+  const sw = (W - 3 * 12) / 4;
+  stats.forEach(([v, l], i) => {
+    const x = i * (sw + 12);
+    s += `<rect x="${x}" y="0" width="${sw}" height="64" rx="6" fill="#f5f5f5"/>`;
+    s += `<text x="${x + 16}" y="38" font-size="26" font-weight="700" fill="#222">${v}</text>`;
+    s += `<text x="${x + 16 + String(v).length * 15 + 8}" y="37" font-size="13" fill="#777">${xmlEsc(l)}</text>`;
+  });
+  // headers
+  s += `<text x="0" y="${top - 14}" font-size="12" font-weight="700" fill="#222" letter-spacing="0.8">AUTHORS BY COUNTRY</text>`;
+  s += `<text x="${colW + gap}" y="${top - 14}" font-size="12" font-weight="700" fill="#222" letter-spacing="0.8">TOP INSTITUTIONS</text>`;
+  s += `<line x1="0" x2="${colW}" y1="${top - 4}" y2="${top - 4}" stroke="#333" stroke-width="1.5"/><line x1="${colW + gap}" x2="${W}" y1="${top - 4}" y2="${top - 4}" stroke="#333" stroke-width="1.5"/>`;
+  const max = C.length ? C[0].count : 1;
+  for (let i = 0; i < Math.min(ROWS, C.length); i++) {
+    const c = C[i], y = top + 8 + i * RH, pct = d.total ? c.count / d.total * 100 : 0;
+    s += await flagSvg(c.iso, 0, y, 30, 21);
+    s += `<text x="42" y="${y + 15}" font-size="14" font-weight="700" fill="#222">${xmlEsc(fit(c.name, 230))}</text>`;
+    s += `<rect x="250" y="${y + 6}" width="160" height="8" rx="4" fill="#f0f0f0"/><rect x="250" y="${y + 6}" width="${Math.max(4, 160 * c.count / max).toFixed(1)}" height="8" rx="4" fill="#1f6f8b"/>`;
+    s += `<text x="${colW}" y="${y + 15}" font-size="13" text-anchor="end" fill="#777"><tspan font-weight="700" fill="#222">${c.count}</tspan> · ${pct.toFixed(pct < 10 ? 1 : 0)}%</text>`;
+  }
+  if (C.length > ROWS) s += `<text x="0" y="${top + 8 + ROWS * RH + 12}" font-size="12" fill="#777">+ ${C.length - ROWS} more countries</text>`;
+  const x0 = colW + gap;
+  for (let i = 0; i < Math.min(ROWS, I.length); i++) {
+    const it = I[i], y = top + 8 + i * RH;
+    s += `<text x="${x0 + 14}" y="${y + 15}" font-size="12" fill="#999" text-anchor="end">${i + 1}</text>`;
+    s += await flagSvg(it.iso, x0 + 24, y + 3, 22, 15);
+    s += `<text x="${x0 + 56}" y="${y + 15}" font-size="13.5" font-weight="700" fill="#222">${xmlEsc(fit(it.name, W - x0 - 56 - 95))}</text>`;
+    s += `<text x="${W}" y="${y + 15}" font-size="12" text-anchor="end" fill="#777"><tspan font-weight="700" fill="#222" font-size="13.5">${it.count}</tspan> ${it.count === 1 ? 'author' : 'authors'}</text>`;
+    if (i < Math.min(ROWS, I.length) - 1) s += `<line x1="${x0}" x2="${W}" y1="${y + RH - 6}" y2="${y + RH - 6}" stroke="#eee"/>`;
+  }
+  if (I.length > ROWS) s += `<text x="${x0}" y="${top + 8 + ROWS * RH + 12}" font-size="12" fill="#777">+ ${I.length - ROWS} more institutions</text>`;
+  s += `<text x="${W}" y="${H - 6}" font-size="11" fill="#999" text-anchor="end">Counted per author per article · updated ${xmlEsc(date)}</text>`;
+  return s + '</svg>';
+}
+
+/* ------------------------------------- main ------------------------------------- */
+const { source, articles } = await harvest();
+if (!articles.length) { console.error('No articles with authors found — keeping previous data.'); process.exit(1); }
+const a = analyse(articles);
+const generated = new Date().toISOString();
+const out = {
+  journal: CONFIG.journalName, journalUrl: CONFIG.journalUrl, generated, source,
+  articles: a.articles, total: a.total, countryCount: a.countryCount, instCount: a.instCount,
+  countries: a.countries.map(c => ({ name: c.name, iso: c.m ? c.m.iso : '', lat: c.m ? c.m.lat : null, lng: c.m ? c.m.lng : null, count: c.count, articles: c.articles, institutions: c.instCount })),
+  institutions: a.institutions.map(i => ({ name: i.name, country: i.country, iso: BY_NAME[i.country] ? BY_NAME[i.country].iso : '', count: i.count, articles: i.articles, variants: Object.keys(i.variants) })),
+  // affiliations whose country could not be detected — add them to config.json "countryOverrides"
+  unresolved: a.unresolved
+};
+await fs.writeFile(path.join(ROOT, 'data.json'), JSON.stringify(out, null, 1));
+await fs.writeFile(path.join(ROOT, 'contributions.svg'), await buildSvg(out));
+console.log(`Done: ${out.articles} articles, ${out.total} contributions, ${out.countryCount} countries, ${out.instCount} institutions (${source}).`);
+if (out.unresolved.length) console.log('Unresolved affiliations:\n  ' + out.unresolved.join('\n  '));
