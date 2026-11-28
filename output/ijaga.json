@@ -3,7 +3,7 @@
  "journal": "IJAGA",
  "fullName": "Indonesian Journal of Accounting, Governance, and Auditing",
  "journalUrl": "https://journal.globresco.com/index.php/IJAGA",
- "generated": "2026-11-28T04:28:39.746Z",
+ "generated": "2026-11-28T04:30:36.164Z",
  "source": "oai",
  "articles": 16,
  "total": 53,
@@ -15,7 +15,7 @@
    "iso": "id",
    "lat": -2.5,
    "lng": 118,
-   "count": 47,
+   "count": 50,
    "articles": 13,
    "institutions": 1
   },
@@ -36,15 +36,6 @@
    "count": 1,
    "articles": 1,
    "institutions": 1
-  },
-  {
-   "name": "Not specified",
-   "iso": "",
-   "lat": null,
-   "lng": null,
-   "count": 3,
-   "articles": 1,
-   "institutions": 1
   }
  ],
  "institutions": [
@@ -52,7 +43,7 @@
    "name": "Universitas Negeri Makassar",
    "country": "Indonesia",
    "iso": "id",
-   "count": 47,
+   "count": 50,
    "articles": 13,
    "variants": [
     "Universitas Negeri Makassar",
@@ -80,19 +71,12 @@
    "variants": [
     "Mustansiriyah University, Baghdad, Iraq"
    ]
-  },
-  {
-   "name": "Not specified",
-   "country": "Not specified",
-   "iso": "",
-   "count": 3,
-   "articles": 1,
-   "variants": []
   }
  ],
- "unresolved": [
-  "(empty affiliation)  ←  Indri Sapira Putri  |  Analysis of Marketing Management and Business Environment in Supporting Performance and Sustainability of AVOREA Maestro Avocado Shake MSME: A Qualitative Case Study",
-  "(empty affiliation)  ←  Siti Syahraeni  |  Analysis of Marketing Management and Business Environment in Supporting Performance and Sustainability of AVOREA Maestro Avocado Shake MSME: A Qualitative Case Study",
-  "(empty affiliation)  ←  Syafar Ahmad  |  Analysis of Marketing Management and Business Environment in Supporting Performance and Sustainability of AVOREA Maestro Avocado Shake MSME: A Qualitative Case Study"
+ "unresolved": [],
+ "filled": [
+  "Indri Sapira Putri -> Universitas Negeri Makassar [same author elsewhere]",
+  "Siti Syahraeni -> Universitas Negeri Makassar [same author elsewhere]",
+  "Syafar Ahmad -> Universitas Negeri Makassar [same author elsewhere]"
  ]
 }

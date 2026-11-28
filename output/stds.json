@@ -3,7 +3,7 @@
  "journal": "STDS",
  "fullName": "Social Transformation, Data & Society",
  "journalUrl": "https://journal.abcollab.id/index.php/STDS",
- "generated": "2026-11-28T04:28:40.732Z",
+ "generated": "2026-11-28T04:30:36.194Z",
  "source": "oai",
  "articles": 8,
  "total": 18,
@@ -60,7 +60,7 @@
    ]
   },
   {
-   "name": "Ashuganj",
+   "name": "Government of Bangladesh (Ashuganj, Brahmanbaria)",
    "country": "Bangladesh",
    "iso": "bd",
    "count": 1,
@@ -80,6 +80,16 @@
    ]
   },
   {
+   "name": "National Teachers’ Institute (NTI)",
+   "country": "Nigeria",
+   "iso": "ng",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Teachers’ Institute (NTI), Kaduna, Nigeria"
+   ]
+  },
+  {
    "name": "Planning Commission",
    "country": "Bangladesh",
    "iso": "bd",
@@ -88,17 +98,8 @@
    "variants": [
     "Planning Commission, Government of Bangladesh, Bangladesh"
    ]
-  },
-  {
-   "name": "Teachers’ Institute (NTI)",
-   "country": "Nigeria",
-   "iso": "ng",
-   "count": 1,
-   "articles": 1,
-   "variants": [
-    "Teachers’ Institute (NTI), Kaduna, Nigeria"
-   ]
   }
  ],
- "unresolved": []
+ "unresolved": [],
+ "filled": []
 }
