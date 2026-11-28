@@ -1,0 +1,106 @@
+{
+ "id": "stds",
+ "journal": "STDS",
+ "fullName": "Social Transformation, Data & Society",
+ "journalUrl": "https://journal.abcollab.id/index.php/STDS",
+ "generated": "2026-11-28T04:22:57.939Z",
+ "source": "oai",
+ "articles": 8,
+ "total": 18,
+ "countryCount": 3,
+ "instCount": 5,
+ "countries": [
+  {
+   "name": "Indonesia",
+   "iso": "id",
+   "lat": -2.5,
+   "lng": 118,
+   "count": 14,
+   "articles": 5,
+   "institutions": 1
+  },
+  {
+   "name": "Bangladesh",
+   "iso": "bd",
+   "lat": 23.7,
+   "lng": 90.4,
+   "count": 2,
+   "articles": 1,
+   "institutions": 2
+  },
+  {
+   "name": "Nigeria",
+   "iso": "ng",
+   "lat": 9.1,
+   "lng": 8.7,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Not specified",
+   "iso": "",
+   "lat": null,
+   "lng": null,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  }
+ ],
+ "institutions": [
+  {
+   "name": "Universitas Negeri Makassar",
+   "country": "Indonesia",
+   "iso": "id",
+   "count": 14,
+   "articles": 5,
+   "variants": [
+    "Universitas Negeri Makassar, Indonesia",
+    "State University of Makassar"
+   ]
+  },
+  {
+   "name": "Ashuganj",
+   "country": "Bangladesh",
+   "iso": "bd",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Ashuganj, Brahmanbaria, Government of Bangladesh, Bangladesh"
+   ]
+  },
+  {
+   "name": "Dongshin University",
+   "country": "Not specified",
+   "iso": "",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Dongshin University"
+   ]
+  },
+  {
+   "name": "Planning Commission",
+   "country": "Bangladesh",
+   "iso": "bd",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Planning Commission, Government of Bangladesh, Bangladesh"
+   ]
+  },
+  {
+   "name": "Teachers’ Institute (NTI)",
+   "country": "Nigeria",
+   "iso": "ng",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Teachers’ Institute (NTI), Kaduna, Nigeria"
+   ]
+  }
+ ],
+ "unresolved": [
+  "Dongshin University  ←  Wu, Yundong  |  Social Media Use Motivations and Self-Reported Online Learning Behaviors among Undergraduates in Wuhan: A Cross-Sectional Survey"
+ ]
+}

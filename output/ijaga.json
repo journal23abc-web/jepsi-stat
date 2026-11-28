@@ -1,0 +1,98 @@
+{
+ "id": "ijaga",
+ "journal": "IJAGA",
+ "fullName": "Indonesian Journal of Accounting, Governance, and Auditing",
+ "journalUrl": "https://journal.globresco.com/index.php/IJAGA",
+ "generated": "2026-11-28T04:22:57.035Z",
+ "source": "oai",
+ "articles": 16,
+ "total": 53,
+ "countryCount": 3,
+ "instCount": 3,
+ "countries": [
+  {
+   "name": "Indonesia",
+   "iso": "id",
+   "lat": -2.5,
+   "lng": 118,
+   "count": 47,
+   "articles": 13,
+   "institutions": 1
+  },
+  {
+   "name": "South Africa",
+   "iso": "za",
+   "lat": -30.6,
+   "lng": 22.9,
+   "count": 2,
+   "articles": 2,
+   "institutions": 1
+  },
+  {
+   "name": "Iraq",
+   "iso": "iq",
+   "lat": 33.2,
+   "lng": 43.7,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Not specified",
+   "iso": "",
+   "lat": null,
+   "lng": null,
+   "count": 3,
+   "articles": 1,
+   "institutions": 1
+  }
+ ],
+ "institutions": [
+  {
+   "name": "Universitas Negeri Makassar",
+   "country": "Indonesia",
+   "iso": "id",
+   "count": 47,
+   "articles": 13,
+   "variants": [
+    "Universitas Negeri Makassar",
+    "Universitas Negeri Makassar, Indonesia",
+    "Universitas Negeri Makassar, Makassar, Indonesia"
+   ]
+  },
+  {
+   "name": "Council for Medical Schemes",
+   "country": "South Africa",
+   "iso": "za",
+   "count": 2,
+   "articles": 2,
+   "variants": [
+    "Council for Medical Schemes, South Africa",
+    "Council for Medical Schemes, Pretoria, South Africa"
+   ]
+  },
+  {
+   "name": "Mustansiriyah University",
+   "country": "Iraq",
+   "iso": "iq",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Mustansiriyah University, Baghdad, Iraq"
+   ]
+  },
+  {
+   "name": "Not specified",
+   "country": "Not specified",
+   "iso": "",
+   "count": 3,
+   "articles": 1,
+   "variants": []
+  }
+ ],
+ "unresolved": [
+  "(empty affiliation)  ←  Indri Sapira Putri  |  Analysis of Marketing Management and Business Environment in Supporting Performance and Sustainability of AVOREA Maestro Avocado Shake MSME: A Qualitative Case Study",
+  "(empty affiliation)  ←  Siti Syahraeni  |  Analysis of Marketing Management and Business Environment in Supporting Performance and Sustainability of AVOREA Maestro Avocado Shake MSME: A Qualitative Case Study",
+  "(empty affiliation)  ←  Syafar Ahmad  |  Analysis of Marketing Management and Business Environment in Supporting Performance and Sustainability of AVOREA Maestro Avocado Shake MSME: A Qualitative Case Study"
+ ]
+}
