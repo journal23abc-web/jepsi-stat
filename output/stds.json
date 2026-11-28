@@ -3,11 +3,11 @@
  "journal": "STDS",
  "fullName": "Social Transformation, Data & Society",
  "journalUrl": "https://journal.abcollab.id/index.php/STDS",
- "generated": "2026-11-28T04:22:57.939Z",
+ "generated": "2026-11-28T04:28:40.732Z",
  "source": "oai",
  "articles": 8,
  "total": 18,
- "countryCount": 3,
+ "countryCount": 4,
  "instCount": 5,
  "countries": [
   {
@@ -38,10 +38,10 @@
    "institutions": 1
   },
   {
-   "name": "Not specified",
-   "iso": "",
-   "lat": null,
-   "lng": null,
+   "name": "South Korea",
+   "iso": "kr",
+   "lat": 35.9,
+   "lng": 127.8,
    "count": 1,
    "articles": 1,
    "institutions": 1
@@ -70,13 +70,13 @@
    ]
   },
   {
-   "name": "Dongshin University",
-   "country": "Not specified",
-   "iso": "",
+   "name": "Higher Education, Psychology, and Policy Analysis Laboratory",
+   "country": "South Korea",
+   "iso": "kr",
    "count": 1,
    "articles": 1,
    "variants": [
-    "Dongshin University"
+    "Higher Education, Psychology, and Policy Analysis Laboratory, Naju, South Korea"
    ]
   },
   {
@@ -100,7 +100,5 @@
    ]
   }
  ],
- "unresolved": [
-  "Dongshin University  ←  Wu, Yundong  |  Social Media Use Motivations and Self-Reported Online Learning Behaviors among Undergraduates in Wuhan: A Cross-Sectional Survey"
- ]
+ "unresolved": []
 }
