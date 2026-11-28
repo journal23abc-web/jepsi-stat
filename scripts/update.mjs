@@ -259,7 +259,7 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
   function analyse(articles){
     var countries = {}, insts = {}, total = 0, unknown = CONFIG.unknownLabel;
     // pass 1: learn each institution's country from affiliations that name it
-    var known = {}, unresolved = {};
+    var known = {}, unresolved = {}, unresolvedAffs = {};
     articles.forEach(function(art){ art.authors.forEach(function(au){
       var aff = (au.aff||'').split(/\s*;\s*/).filter(Boolean)[0] || '';
       var c = detectCountry(aff), i = extractInstitution(aff);
@@ -276,6 +276,7 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
         var aff = affs[0] || '';
         var inst = extractInstitution(aff) || unknown;
         var country = detectCountry(aff) || detectCountry(au.aff) || knownCountry(inst) || unknown;
+        if (country === unknown && clean(au.aff)) unresolvedAffs[clean(aff || au.aff)] = 1;
         if (country === unknown) unresolved[(clean(au.aff) || '(empty affiliation)') + '  ←  ' + au.name + '  |  ' + (art.title || '')] = 1;
         var c = countries[country] || (countries[country] = {name:country, count:0, arts:{}, insts:{}, m:BY_NAME[country]||null});
         c.count++; c.arts[ai]=1; c.insts[keyOf(inst)]=1;
@@ -292,7 +293,8 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
       articles: articles.length, total: total, countries: cl, institutions: il,
       countryCount: cl.filter(function(c){return c.name!==unknown;}).length,
       instCount: il.filter(function(i){return i.name!==unknown;}).length,
-      unresolved: Object.keys(unresolved)
+      unresolved: Object.keys(unresolved),
+      unresolvedAffs: Object.keys(unresolvedAffs)
     };
   }
 
@@ -409,15 +411,21 @@ async function viaScrape() {
 }
 
 async function harvest() {
+  let oai = null;
   try {
-    const a = await viaOAI();
-    const withAff = a.filter(x => x.authors.some(y => y.aff)).length;
-    console.log(`OAI: ${a.length} articles, ${withAff} with affiliations`);
-    if (a.length && withAff / a.length > 0.5) return { source: 'oai', articles: a };
+    oai = await viaOAI();
+    const withAff = oai.filter(x => x.authors.some(y => y.aff)).length;
+    console.log(`OAI: ${oai.length} articles, ${withAff} with affiliations`);
+    // OAI is used whenever it carries affiliations; empty ones are filled from article pages later
+    if (oai.length && withAff) return { source: 'oai', articles: oai };
   } catch (e) { console.warn('OAI failed:', e.message); }
   console.log('Reading article pages instead…');
-  const a = await viaScrape();
-  return { source: 'pages', articles: a };
+  try {
+    const a = await viaScrape();
+    if (a.length) return { source: 'pages', articles: a };
+  } catch (e) { console.warn('Reading article pages failed:', e.message); }
+  if (oai && oai.length) return { source: 'oai', articles: oai };
+  throw new Error('No article data could be read from the journal');
 }
 
 /* ------------------------------------- SVG ------------------------------------- */
@@ -550,8 +558,79 @@ async function buildSvg(d) {
   return s + '</svg>';
 }
 
+/* ------------------------------ enrichment (fill gaps) ------------------------------ */
+// (a) read the article page for authors whose affiliation is empty in OAI
+async function fillFromArticlePages(articles) {
+  const todo = articles.filter(a => a.url && /\/article\/view\//.test(a.url) && a.authors.some(x => !clean(x.aff)));
+  await pool(todo, CONFIG.concurrency, async art => {
+    const html = await get(art.url);
+    const found = []; let cur = null;
+    for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+      const n = attr(m[0], 'name').toLowerCase(), c = clean(attr(m[0], 'content'));
+      if (n === 'citation_author') { cur = { name: c, aff: '' }; found.push(cur); }
+      else if (n === 'citation_author_institution' && cur) cur.aff = cur.aff ? cur.aff + '; ' + c : c;
+    }
+    const byName = {}; found.forEach(f => { if (f.aff) byName[keyOf(f.name)] = f.aff; });
+    art.authors.forEach(au => { if (!clean(au.aff) && byName[keyOf(au.name)]) { au.aff = byName[keyOf(au.name)]; au.filled = 'article page'; } });
+  });
+}
+// (b) same author name with an affiliation elsewhere (any journal in this repo)
+function authorDirectory(allArticles) {
+  const dir = {};
+  for (const art of allArticles) for (const au of art.authors) {
+    const aff = clean(au.aff); if (!aff) continue;
+    const k = keyOf(au.name); (dir[k] = dir[k] || {})[aff] = (dir[k][aff] || 0) + 1;
+  }
+  const out = {}; for (const k in dir) out[k] = Object.keys(dir[k]).sort((x, y) => dir[k][y] - dir[k][x])[0];
+  return out;
+}
+// (c) all co-authors of the same article share one institution
+function fillFromCoAuthors(art) {
+  const known = art.authors.map(x => clean(x.aff)).filter(Boolean);
+  if (!known.length) return;
+  const insts = new Set(known.map(x => keyOf(extractInstitution(x))));
+  if (insts.size !== 1) return;
+  art.authors.forEach(au => { if (!clean(au.aff)) { au.aff = known[0]; au.filled = 'co-authors'; } });
+}
+
+// (d) Research Organization Registry lookup for affiliations without a recognisable country
+const ROR_FILE = path.join(ROOT, 'output', 'ror-cache.json');
+let RORC = null;
+async function rorCache() { if (!RORC) { try { RORC = JSON.parse(await fs.readFile(ROR_FILE, 'utf8')); } catch { RORC = {}; } } return RORC; }
+async function rorLookup(aff) {
+  const cache = await rorCache(), key = keyOf(aff);
+  const hit = cache[key];
+  if (hit && (hit.country || Date.now() - hit.t < 30 * 864e5)) return hit.country ? hit : null;
+  let res = { t: Date.now(), country: null };
+  try {
+    const h = { 'User-Agent': UA, 'Accept': 'application/json' };
+    if (process.env.ROR_CLIENT_ID) h['Client-Id'] = process.env.ROR_CLIENT_ID;
+    const r = await fetch('https://api.ror.org/v2/organizations?affiliation=' + encodeURIComponent(aff), { headers: h });
+    if (r.ok) {
+      const j = await r.json();
+      const best = (j.items || []).find(i => i.chosen) || (j.items || []).find(i => i.score >= 0.95 && i.matching_type === 'EXACT');
+      const org = best && best.organization;
+      const loc = org && org.locations && org.locations[0] && org.locations[0].geonames_details;
+      if (loc && loc.country_code) {
+        const nm = (org.names || []).find(n => (n.types || []).includes('ror_display')) || (org.names || [])[0] || {};
+        res = { t: Date.now(), country: loc.country_name, iso: loc.country_code.toLowerCase(), lat: loc.lat, lng: loc.lng, org: nm.value || '', ror: org.id };
+      }
+    } else console.warn(`  ROR HTTP ${r.status} for "${aff}"`);
+  } catch (e) { console.warn('  ROR lookup failed:', e.message); }
+  cache[key] = res;
+  await sleep(400);
+  return res.country ? res : null;
+}
+function registerCountry(name, iso, lat, lng) {
+  const known = MATCHERS.find(m => m.iso === iso);
+  if (known) return known.name;
+  const m = { name, iso, lat: lat ?? null, lng: lng ?? null, wordRe: /(?!)/, codeRe: null, exact: [keyOf(name)] };
+  MATCHERS.push(m); BY_NAME[name] = m;
+  return name;
+}
+
 /* ------------------------------------- main ------------------------------------- */
-async function runJournal(j) {
+async function runJournal(j, pre) {
   const merge = k => Object.assign({}, cfgFile[k] || {}, j[k] || {});
   CONFIG.journalUrl = (process.env.JOURNAL_URL || j.url).replace(/\/+$/, '').replace(/\/index$/, '');
   CONFIG.journalName = j.name || j.id.toUpperCase();
@@ -561,19 +640,33 @@ async function runJournal(j) {
   ALIAS = null;                                   // rebuild alias table for this journal
   COL.accent = j.accent || cfgFile.accent || '#006798';
 
-  const { source, articles } = await harvest();
+  const { source, articles } = pre;
   // fill in missing affiliations ("Author name": "Institution, Country")
   const AFF = {}; for (const [k, v] of Object.entries(CONFIG.authorAffiliations)) AFF[keyOf(k)] = v;
-  for (const art of articles) for (const au of art.authors) if (!clean(au.aff) && AFF[keyOf(au.name)]) au.aff = AFF[keyOf(au.name)];
+  for (const art of articles) for (const au of art.authors) if (!clean(au.aff) && AFF[keyOf(au.name)]) { au.aff = AFF[keyOf(au.name)]; au.filled = 'config'; }
   if (!articles.length) throw new Error('No articles with authors found');
-  const a = analyse(articles);
+  // automatic gap filling
+  for (const art of articles) for (const au of art.authors) if (!clean(au.aff) && AUTHOR_DIR[keyOf(au.name)]) { au.aff = AUTHOR_DIR[keyOf(au.name)]; au.filled = 'same author elsewhere'; }
+  for (const art of articles) fillFromCoAuthors(art);
+  let a = analyse(articles);
+  if (a.unresolvedAffs.length) {
+    let added = 0;
+    for (const aff of a.unresolvedAffs) {
+      const hit = await rorLookup(aff);
+      if (hit) { CONFIG.countryOverrides[aff] = registerCountry(hit.country, hit.iso, hit.lat, hit.lng); added++; console.log(`  ROR: "${aff}" -> ${hit.country} (${hit.org})`); }
+    }
+    if (added) a = analyse(articles);
+  }
+  const filled = articles.flatMap(x => x.authors.filter(y => y.filled).map(y => `${y.name} -> ${y.aff} [${y.filled}]`));
   const out = {
     id: j.id, journal: CONFIG.journalName, fullName: j.fullName || '', journalUrl: CONFIG.journalUrl, generated: new Date().toISOString(), source,
     articles: a.articles, total: a.total, countryCount: a.countryCount, instCount: a.instCount,
     countries: a.countries.map(c => ({ name: c.name, iso: c.m ? c.m.iso : '', lat: c.m ? c.m.lat : null, lng: c.m ? c.m.lng : null, count: c.count, articles: c.articles, institutions: c.instCount })),
     institutions: a.institutions.map(i => ({ name: i.name, country: i.country, iso: BY_NAME[i.country] ? BY_NAME[i.country].iso : '', count: i.count, articles: i.articles, variants: Object.keys(i.variants) })),
     // affiliations whose country could not be detected; fix them in config.json
-    unresolved: a.unresolved
+    unresolved: a.unresolved,
+    // affiliations that were empty in OJS and filled in automatically (check these)
+    filled
   };
   const svg = await buildSvg(out);
   await fs.writeFile(path.join(ROOT, 'output', j.id + '.json'), JSON.stringify(out, null, 1));
@@ -583,17 +676,30 @@ async function runJournal(j) {
     await fs.writeFile(path.join(ROOT, 'contributions.svg'), svg);
   }
   console.log(`  ${out.articles} articles, ${out.total} contributions, ${out.countryCount} countries, ${out.instCount} institutions (${source})`);
+  if (filled.length) console.log('  Filled automatically:\n    ' + filled.join('\n    '));
   if (out.unresolved.length) console.log('  Unresolved affiliations:\n    ' + out.unresolved.join('\n    '));
 }
 
 await fs.mkdir(path.join(ROOT, 'output'), { recursive: true });
 const only = process.env.JOURNAL_ID;              // optional: update just one journal
-let ok = 0;
+// 1) harvest every journal first (so authors can be matched across journals)
+const HARVEST = {};
 for (const j of JOURNALS) {
   if (only && j.id !== only) continue;
-  console.log(`\n=== ${j.name || j.id} (${j.url}) ===`);
-  try { await runJournal(j); ok++; } catch (e) { console.error(`  FAILED: ${e.message} (previous data kept)`); }
+  console.log(`\n=== harvest ${j.name || j.id} (${j.url}) ===`);
+  CONFIG.journalUrl = (process.env.JOURNAL_URL || j.url).replace(/\/+$/, '').replace(/\/index$/, '');
+  try { const h = await harvest(); await fillFromArticlePages(h.articles); HARVEST[j.id] = h; }
+  catch (e) { console.error(`  FAILED: ${e.message} (previous data kept)`); }
 }
+const AUTHOR_DIR = authorDirectory(Object.values(HARVEST).flatMap(h => h.articles));
+// 2) analyse and write each journal
+let ok = 0;
+for (const j of JOURNALS) {
+  if (!HARVEST[j.id]) continue;
+  console.log(`\n=== ${j.name || j.id} ===`);
+  try { await runJournal(j, HARVEST[j.id]); ok++; } catch (e) { console.error(`  FAILED: ${e.message} (previous data kept)`); }
+}
+if (RORC) await fs.writeFile(ROR_FILE, JSON.stringify(RORC, null, 1));
 await fs.writeFile(path.join(ROOT, 'output', 'journals.json'),
   JSON.stringify(JOURNALS.map(j => ({ id: j.id, name: j.name || j.id.toUpperCase(), fullName: j.fullName || '', url: j.url })), null, 1));
 if (!ok) process.exit(1);

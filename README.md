@@ -38,6 +38,17 @@ Tambahkan satu blok di `config.json` → `journals`:
 
 `id` huruf kecil tanpa spasi. Setelah commit, data dibuat otomatis.
 
+## Pengisian otomatis
+
+Script mencoba melengkapi data sendiri sebelum menandai "Not specified":
+
+1. Afiliasi kosong di OAI → dibaca dari halaman artikel.
+2. Penulis yang sama punya afiliasi di artikel/jurnal lain → dipakai.
+3. Semua rekan penulis di artikel yang sama dari satu institusi → dipakai.
+4. Negara tidak tertulis di afiliasi → dicari di ROR (Research Organization Registry), hasilnya disimpan di `output/ror-cache.json`.
+
+Hasil pengisian otomatis tercatat di `output/<id>.json` bagian `"filled"` agar bisa dicek.
+
 ## Mengoreksi data (`config.json`)
 
 Berlaku untuk semua jurnal. Bisa juga ditaruh di dalam blok satu jurnal agar hanya berlaku untuk jurnal itu.

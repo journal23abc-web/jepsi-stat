@@ -19,12 +19,11 @@
       "url": "https://journal.abcollab.id/index.php/STDS"
     }
   ],
-
   "accent": "#006798",
-
   "countryOverrides": {
     "Global Research Collaboration": "Indonesia",
-    "Academic Bright Collaboration": "Indonesia"
+    "Academic Bright Collaboration": "Indonesia",
+    "Dongshin University": "South Korea"
   },
   "institutionAliases": {
     "UNM": "Universitas Negeri Makassar",
@@ -32,7 +31,10 @@
     "Makassar State University": "Universitas Negeri Makassar",
     "Universitas Negeri Makasasr": "Universitas Negeri Makassar",
     "Hasanuddin University": "Universitas Hasanuddin",
-    "Higher Education, Psychology, and Policy Analysis Laboratory, Naju, South Korea": "Higher Education, Psychology, and Policy Analysis Laboratory"
+    "Higher Education, Psychology, and Policy Analysis Laboratory, Naju, South Korea": "Higher Education, Psychology, and Policy Analysis Laboratory",
+    "Teachers’ Institute (NTI)": "National Teachers’ Institute (NTI)",
+    "Teachers' Institute (NTI)": "National Teachers’ Institute (NTI)",
+    "Ashuganj, Brahmanbaria, Government of Bangladesh, Bangladesh": "Government of Bangladesh (Ashuganj, Brahmanbaria)"
   },
   "authorAffiliations": {
     "Mustari S. Lamada": "Universitas Negeri Makassar, Indonesia",
