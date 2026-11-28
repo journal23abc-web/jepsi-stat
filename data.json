@@ -1,0 +1,374 @@
+{
+ "journal": "JEPSI",
+ "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
+ "generated": "2026-11-28T03:38:59.202Z",
+ "source": "oai",
+ "articles": 30,
+ "total": 90,
+ "countryCount": 13,
+ "instCount": 22,
+ "countries": [
+  {
+   "name": "Indonesia",
+   "iso": "id",
+   "lat": -2.5,
+   "lng": 118,
+   "count": 57,
+   "articles": 16,
+   "institutions": 4
+  },
+  {
+   "name": "India",
+   "iso": "in",
+   "lat": 21,
+   "lng": 78,
+   "count": 8,
+   "articles": 4,
+   "institutions": 3
+  },
+  {
+   "name": "Thailand",
+   "iso": "th",
+   "lat": 15.8,
+   "lng": 101,
+   "count": 5,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Nigeria",
+   "iso": "ng",
+   "lat": 9.1,
+   "lng": 8.7,
+   "count": 3,
+   "articles": 2,
+   "institutions": 3
+  },
+  {
+   "name": "United States",
+   "iso": "us",
+   "lat": 39.8,
+   "lng": -98.6,
+   "count": 3,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Pakistan",
+   "iso": "pk",
+   "lat": 30.4,
+   "lng": 69.3,
+   "count": 2,
+   "articles": 1,
+   "institutions": 2
+  },
+  {
+   "name": "China",
+   "iso": "cn",
+   "lat": 35.9,
+   "lng": 104.2,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Ghana",
+   "iso": "gh",
+   "lat": 7.9,
+   "lng": -1,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Kenya",
+   "iso": "ke",
+   "lat": -0.02,
+   "lng": 37.9,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Nepal",
+   "iso": "np",
+   "lat": 28.4,
+   "lng": 84.1,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Philippines",
+   "iso": "ph",
+   "lat": 12.9,
+   "lng": 122,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "South Korea",
+   "iso": "kr",
+   "lat": 35.9,
+   "lng": 127.8,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Sri Lanka",
+   "iso": "lk",
+   "lat": 7.9,
+   "lng": 80.8,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Not specified",
+   "iso": "",
+   "lat": null,
+   "lng": null,
+   "count": 5,
+   "articles": 3,
+   "institutions": 2
+  }
+ ],
+ "institutions": [
+  {
+   "name": "Universitas Negeri Makassar",
+   "country": "Indonesia",
+   "iso": "id",
+   "count": 49,
+   "articles": 13,
+   "variants": [
+    "Universitas Negeri Makassar",
+    "Universitas Negeri Makassar, Indonesia"
+   ]
+  },
+  {
+   "name": "Petcharik Demonstration School",
+   "country": "Thailand",
+   "iso": "th",
+   "count": 5,
+   "articles": 1,
+   "variants": [
+    "Petcharik Demonstration School, Thailand"
+   ]
+  },
+  {
+   "name": "Politeknik PGRI Banten",
+   "country": "Indonesia",
+   "iso": "id",
+   "count": 5,
+   "articles": 1,
+   "variants": [
+    "Politeknik PGRI Banten"
+   ]
+  },
+  {
+   "name": "Majuli College",
+   "country": "India",
+   "iso": "in",
+   "count": 4,
+   "articles": 1,
+   "variants": [
+    "Majuli College, Assam, India"
+   ]
+  },
+  {
+   "name": "Baba Saheb Ambedkar Education University",
+   "country": "India",
+   "iso": "in",
+   "count": 3,
+   "articles": 2,
+   "variants": [
+    "Baba Saheb Ambedkar Education University, Kolkata, India",
+    "Baba Saheb Ambedkar Education University, Koltaka, India"
+   ]
+  },
+  {
+   "name": "National University of Mongolia",
+   "country": "Not specified",
+   "iso": "",
+   "count": 3,
+   "articles": 1,
+   "variants": [
+    "Business School, National University of Mongolia, Ulaanbaatar, Mongolia"
+   ]
+  },
+  {
+   "name": "University of Central Arkansas",
+   "country": "United States",
+   "iso": "us",
+   "count": 3,
+   "articles": 1,
+   "variants": [
+    "University of Central Arkansas, United States of America"
+   ]
+  },
+  {
+   "name": "Universitas Negeri Medan",
+   "country": "Indonesia",
+   "iso": "id",
+   "count": 2,
+   "articles": 2,
+   "variants": [
+    "Universitas Negeri Medan"
+   ]
+  },
+  {
+   "name": "Allama Iqbal Open University",
+   "country": "Pakistan",
+   "iso": "pk",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Allama Iqbal Open University, Islamabad, Pakistan"
+   ]
+  },
+  {
+   "name": "Duke Kunshan University",
+   "country": "China",
+   "iso": "cn",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Duke Kunshan University, China"
+   ]
+  },
+  {
+   "name": "Glorious City College",
+   "country": "Nigeria",
+   "iso": "ng",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Glorious City College, Akwa Ibom, Nigeria"
+   ]
+  },
+  {
+   "name": "Higher Education",
+   "country": "South Korea",
+   "iso": "kr",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Higher Education, Psychology, and Policy Analysis Laboratory, Naju, South Korea"
+   ]
+  },
+  {
+   "name": "ISBR Business School",
+   "country": "India",
+   "iso": "in",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "ISBR Business School, India"
+   ]
+  },
+  {
+   "name": "National University",
+   "country": "Philippines",
+   "iso": "ph",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "National University, Manila, Philippines"
+   ]
+  },
+  {
+   "name": "Northwest University",
+   "country": "Nigeria",
+   "iso": "ng",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Northwest University, Kano, Nigeria"
+   ]
+  },
+  {
+   "name": "Pong-Tamale Senior High School",
+   "country": "Ghana",
+   "iso": "gh",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Pong-Tamale Senior High School, Savelugu Municipality, Ghana"
+   ]
+  },
+  {
+   "name": "Taunsa Shareef School Education Department of Koh e Suleman",
+   "country": "Pakistan",
+   "iso": "pk",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Taunsa Shareef School Education Department of Koh e Suleman, Tribal Area of Dera Ghazi Khan, Punjab, Pakistan"
+   ]
+  },
+  {
+   "name": "The Open University of Kenya",
+   "country": "Kenya",
+   "iso": "ke",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "The Open University of Kenya, Kenya"
+   ]
+  },
+  {
+   "name": "The Open University of Sri Lanka",
+   "country": "Sri Lanka",
+   "iso": "lk",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "The Open University of Sri Lanka, Sri Lanka"
+   ]
+  },
+  {
+   "name": "Topfaith University",
+   "country": "Nigeria",
+   "iso": "ng",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Topfaith University, Akwa Ibom, Nigeria"
+   ]
+  },
+  {
+   "name": "Tribhuvan University",
+   "country": "Nepal",
+   "iso": "np",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Tribhuvan University, Nepal"
+   ]
+  },
+  {
+   "name": "Universitas Negeri Makasasr",
+   "country": "Indonesia",
+   "iso": "id",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Universitas Negeri Makasasr, Indonesia"
+   ]
+  },
+  {
+   "name": "Not specified",
+   "country": "Not specified",
+   "iso": "",
+   "count": 2,
+   "articles": 2,
+   "variants": []
+  }
+ ],
+ "unresolved": [
+  "(empty affiliation)",
+  "Business School, National University of Mongolia, Ulaanbaatar, Mongolia"
+ ]
+}
