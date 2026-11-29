@@ -17,12 +17,12 @@
  "journal": "JEPSI",
  "fullName": "Journal of Education Psychology and Social Development",
  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
- "generated": "2026-11-28T23:39:48.034Z",
+ "generated": "2026-11-29T05:11:22.061Z",
  "source": "oai",
- "articles": 30,
- "total": 90,
- "countryCount": 14,
- "instCount": 21,
+ "articles": 31,
+ "total": 92,
+ "countryCount": 15,
+ "instCount": 23,
  "countries": [
   {
    "name": "Indonesia",
@@ -52,6 +52,15 @@
    "institutions": 1
   },
   {
+   "name": "Nigeria",
+   "iso": "ng",
+   "lat": 9.1,
+   "lng": 8.7,
+   "count": 4,
+   "articles": 3,
+   "institutions": 4
+  },
+  {
    "name": "Mongolia",
    "iso": "mn",
    "lat": 46.9,
@@ -59,15 +68,6 @@
    "count": 3,
    "articles": 1,
    "institutions": 1
-  },
-  {
-   "name": "Nigeria",
-   "iso": "ng",
-   "lat": 9.1,
-   "lng": 8.7,
-   "count": 3,
-   "articles": 2,
-   "institutions": 3
   },
   {
    "name": "United States",
@@ -128,6 +128,15 @@
    "iso": "ph",
    "lat": 12.9,
    "lng": 122,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Saudi Arabia",
+   "iso": "sa",
+   "lat": 23.9,
+   "lng": 45.1,
    "count": 1,
    "articles": 1,
    "institutions": 1
@@ -236,6 +245,16 @@
    ]
   },
   {
+   "name": "Alezdihar Language Institute",
+   "country": "Saudi Arabia",
+   "iso": "sa",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Alezdihar Language Institute, Al-Qatif, Saudi Arabia"
+   ]
+  },
+  {
    "name": "Allama Iqbal Open University",
    "country": "Pakistan",
    "iso": "pk",
@@ -253,6 +272,16 @@
    "articles": 1,
    "variants": [
     "Duke Kunshan University, China"
+   ]
+  },
+  {
+   "name": "Federal College of Education",
+   "country": "Nigeria",
+   "iso": "ng",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Federal College of Education, Gidan Madi, Sokoto State, Nigeria"
    ]
   },
   {
