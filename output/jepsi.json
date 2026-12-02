@@ -17,10 +17,10 @@
  "journal": "JEPSI",
  "fullName": "Journal of Education Psychology and Social Development",
  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
- "generated": "2026-12-01T08:32:36.774Z",
+ "generated": "2026-12-02T15:06:06.941Z",
  "source": "oai",
  "articles": 31,
- "total": 92,
+ "total": 90,
  "countryCount": 15,
  "instCount": 23,
  "countries": [
@@ -29,7 +29,7 @@
    "iso": "id",
    "lat": -2.5,
    "lng": 118,
-   "count": 59,
+   "count": 57,
    "articles": 16,
    "institutions": 3
   },
@@ -165,7 +165,7 @@
    "name": "Universitas Negeri Makassar",
    "country": "Indonesia",
    "iso": "id",
-   "count": 52,
+   "count": 50,
    "articles": 13,
    "variants": [
     "Universitas Negeri Makassar",
