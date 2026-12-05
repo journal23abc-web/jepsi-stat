@@ -18,12 +18,12 @@
  "journal": "STDS",
  "fullName": "Social Transformation, Data & Society",
  "journalUrl": "https://journal.abcollab.id/index.php/STDS",
- "generated": "2026-12-05T00:55:10.984Z",
+ "generated": "2026-12-05T23:59:58.157Z",
  "source": "oai",
- "articles": 8,
- "total": 18,
- "countryCount": 4,
- "instCount": 5,
+ "articles": 9,
+ "total": 19,
+ "countryCount": 5,
+ "instCount": 6,
  "countries": [
   {
    "name": "Indonesia",
@@ -42,6 +42,15 @@
    "count": 2,
    "articles": 1,
    "institutions": 2
+  },
+  {
+   "name": "Cameroon",
+   "iso": "cm",
+   "lat": 7.4,
+   "lng": 12.4,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
   },
   {
    "name": "Nigeria",
@@ -112,6 +121,16 @@
    "articles": 1,
    "variants": [
     "Planning Commission, Government of Bangladesh, Bangladesh"
+   ]
+  },
+  {
+   "name": "The University of Bamenda",
+   "country": "Cameroon",
+   "iso": "cm",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "The University of Bamenda, Northwest Region, Cameroon"
    ]
   }
  ],
