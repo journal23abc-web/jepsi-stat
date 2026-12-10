@@ -18,12 +18,12 @@
  "journal": "STDS",
  "fullName": "Social Transformation, Data & Society",
  "journalUrl": "https://journal.abcollab.id/index.php/STDS",
- "generated": "2026-12-10T07:36:46.198Z",
+ "generated": "2026-12-10T18:26:35.389Z",
  "source": "oai",
- "articles": 9,
- "total": 19,
- "countryCount": 5,
- "instCount": 6,
+ "articles": 10,
+ "total": 22,
+ "countryCount": 6,
+ "instCount": 7,
  "countries": [
   {
    "name": "Indonesia",
@@ -32,6 +32,15 @@
    "lng": 118,
    "count": 14,
    "articles": 5,
+   "institutions": 1
+  },
+  {
+   "name": "Afghanistan",
+   "iso": "af",
+   "lat": 33.9,
+   "lng": 67.7,
+   "count": 3,
+   "articles": 1,
    "institutions": 1
   },
   {
@@ -81,6 +90,16 @@
    "variants": [
     "Universitas Negeri Makassar, Indonesia",
     "State University of Makassar"
+   ]
+  },
+  {
+   "name": "Rokhan University",
+   "country": "Afghanistan",
+   "iso": "af",
+   "count": 3,
+   "articles": 1,
+   "variants": [
+    "Rokhan University, Jalalabad, Afghanistan"
    ]
   },
   {
