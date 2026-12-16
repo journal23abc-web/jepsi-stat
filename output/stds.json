@@ -18,10 +18,10 @@
  "journal": "STDS",
  "fullName": "Social Transformation, Data & Society",
  "journalUrl": "https://journal.abcollab.id/index.php/STDS",
- "generated": "2026-12-15T13:53:41.245Z",
+ "generated": "2026-12-16T08:30:35.592Z",
  "source": "oai",
- "articles": 10,
- "total": 22,
+ "articles": 11,
+ "total": 23,
  "countryCount": 6,
  "instCount": 7,
  "countries": [
@@ -53,19 +53,19 @@
    "institutions": 2
   },
   {
-   "name": "Cameroon",
-   "iso": "cm",
-   "lat": 7.4,
-   "lng": 12.4,
-   "count": 1,
-   "articles": 1,
-   "institutions": 1
-  },
-  {
    "name": "Nigeria",
    "iso": "ng",
    "lat": 9.1,
    "lng": 8.7,
+   "count": 2,
+   "articles": 2,
+   "institutions": 1
+  },
+  {
+   "name": "Cameroon",
+   "iso": "cm",
+   "lat": 7.4,
+   "lng": 12.4,
    "count": 1,
    "articles": 1,
    "institutions": 1
@@ -103,6 +103,17 @@
    ]
   },
   {
+   "name": "National Teachers’ Institute (NTI)",
+   "country": "Nigeria",
+   "iso": "ng",
+   "count": 2,
+   "articles": 2,
+   "variants": [
+    "Teachers’ Institute (NTI), Kaduna, Nigeria",
+    "National Teachers’ Institute (NTI), Kaduna, Nigeria"
+   ]
+  },
+  {
    "name": "Government of Bangladesh (Ashuganj, Brahmanbaria)",
    "country": "Bangladesh",
    "iso": "bd",
@@ -120,16 +131,6 @@
    "articles": 1,
    "variants": [
     "Higher Education, Psychology, and Policy Analysis Laboratory, Naju, South Korea"
-   ]
-  },
-  {
-   "name": "National Teachers’ Institute (NTI)",
-   "country": "Nigeria",
-   "iso": "ng",
-   "count": 1,
-   "articles": 1,
-   "variants": [
-    "Teachers’ Institute (NTI), Kaduna, Nigeria"
    ]
   },
   {
