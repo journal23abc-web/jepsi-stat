@@ -17,12 +17,12 @@
  "journal": "IJAGA",
  "fullName": "Indonesian Journal of Accounting, Governance, and Auditing",
  "journalUrl": "https://journal.globresco.com/index.php/IJAGA",
- "generated": "2026-12-17T00:00:26.044Z",
+ "generated": "2026-12-17T22:00:16.374Z",
  "source": "oai",
- "articles": 18,
- "total": 62,
- "countryCount": 3,
- "instCount": 3,
+ "articles": 19,
+ "total": 63,
+ "countryCount": 4,
+ "instCount": 4,
  "countries": [
   {
    "name": "Indonesia",
@@ -40,6 +40,15 @@
    "lng": 22.9,
    "count": 2,
    "articles": 2,
+   "institutions": 1
+  },
+  {
+   "name": "Bangladesh",
+   "iso": "bd",
+   "lat": 23.7,
+   "lng": 90.4,
+   "count": 1,
+   "articles": 1,
    "institutions": 1
   },
   {
@@ -74,6 +83,16 @@
    "variants": [
     "Council for Medical Schemes, South Africa",
     "Council for Medical Schemes, Pretoria, South Africa"
+   ]
+  },
+  {
+   "name": "Anti-Corruption Commission",
+   "country": "Bangladesh",
+   "iso": "bd",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Anti-Corruption Commission, Dhaka, Bangladesh"
    ]
   },
   {
