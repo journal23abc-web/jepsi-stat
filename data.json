@@ -17,12 +17,12 @@
  "journal": "JEPSI",
  "fullName": "Journal of Education Psychology and Social Development",
  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
- "generated": "2026-12-18T21:55:21.818Z",
+ "generated": "2026-12-19T21:13:34.037Z",
  "source": "oai",
- "articles": 31,
- "total": 90,
+ "articles": 32,
+ "total": 91,
  "countryCount": 15,
- "instCount": 23,
+ "instCount": 24,
  "countries": [
   {
    "name": "Indonesia",
@@ -79,6 +79,15 @@
    "institutions": 1
   },
   {
+   "name": "China",
+   "iso": "cn",
+   "lat": 35.9,
+   "lng": 104.2,
+   "count": 2,
+   "articles": 2,
+   "institutions": 2
+  },
+  {
    "name": "Pakistan",
    "iso": "pk",
    "lat": 30.4,
@@ -86,15 +95,6 @@
    "count": 2,
    "articles": 1,
    "institutions": 2
-  },
-  {
-   "name": "China",
-   "iso": "cn",
-   "lat": 35.9,
-   "lng": 104.2,
-   "count": 1,
-   "articles": 1,
-   "institutions": 1
   },
   {
    "name": "Ghana",
@@ -391,6 +391,16 @@
    "articles": 1,
    "variants": [
     "Tribhuvan University, Nepal"
+   ]
+  },
+  {
+   "name": "Yangzhou University",
+   "country": "China",
+   "iso": "cn",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Yangzhou University, Yangzhou, China"
    ]
   }
  ],
