@@ -17,12 +17,12 @@
  "journal": "JEPSI",
  "fullName": "Journal of Education Psychology and Social Development",
  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
- "generated": "2026-12-22T23:00:24.306Z",
+ "generated": "2026-12-23T22:52:46.794Z",
  "source": "oai",
- "articles": 32,
- "total": 91,
- "countryCount": 15,
- "instCount": 24,
+ "articles": 33,
+ "total": 92,
+ "countryCount": 16,
+ "instCount": 25,
  "countries": [
   {
    "name": "Indonesia",
@@ -155,6 +155,15 @@
    "iso": "lk",
    "lat": 7.9,
    "lng": 80.8,
+   "count": 1,
+   "articles": 1,
+   "institutions": 1
+  },
+  {
+   "name": "Syria",
+   "iso": "sy",
+   "lat": 34.8,
+   "lng": 39,
    "count": 1,
    "articles": 1,
    "institutions": 1
@@ -301,6 +310,16 @@
    "articles": 1,
    "variants": [
     "Higher Education, Psychology, and Policy Analysis Laboratory, Naju, South Korea"
+   ]
+  },
+  {
+   "name": "Homs University",
+   "country": "Syria",
+   "iso": "sy",
+   "count": 1,
+   "articles": 1,
+   "variants": [
+    "Homs University, Homs, Syria"
    ]
   },
   {
