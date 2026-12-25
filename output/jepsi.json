@@ -17,21 +17,21 @@
  "journal": "JEPSI",
  "fullName": "Journal of Education Psychology and Social Development",
  "journalUrl": "https://journal.globresco.com/index.php/JEPSI",
- "generated": "2026-12-24T22:49:27.541Z",
+ "generated": "2026-12-25T22:49:50.424Z",
  "source": "oai",
- "articles": 33,
- "total": 92,
+ "articles": 34,
+ "total": 94,
  "countryCount": 16,
- "instCount": 25,
+ "instCount": 26,
  "countries": [
   {
    "name": "Indonesia",
    "iso": "id",
    "lat": -2.5,
    "lng": 118,
-   "count": 57,
-   "articles": 16,
-   "institutions": 3
+   "count": 59,
+   "articles": 17,
+   "institutions": 4
   },
   {
    "name": "India",
@@ -250,6 +250,16 @@
    "articles": 2,
    "variants": [
     "Universitas Negeri Medan"
+   ]
+  },
+  {
+   "name": "Universitas Kadiri",
+   "country": "Indonesia",
+   "iso": "id",
+   "count": 2,
+   "articles": 1,
+   "variants": [
+    "Universitas Kadiri, Kediri, Indonesia"
    ]
   },
   {
